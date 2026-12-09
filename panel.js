@@ -89,6 +89,7 @@
     if (!token() || !repo() || !owner()) { setMsg(msg, 'كمّل الإعداد فوق الأول (التوكن واسم المستودع).', 'err'); return; }
     if (title.length < 3) { setMsg(msg, 'اكتب عنوان المقال.', 'err'); return; }
     if (bodyText.length < 40) { setMsg(msg, 'نص المقال قصير جدًا.', 'err'); return; }
+    if (!coverFile) { setMsg(msg, 'لازم ترفع صورة غلاف للمقال قبل النشر.', 'err'); return; }
 
     btn.disabled = true;
     try {

@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(6,12,26,.78);backdrop-fi
 .lang{min-height:40px;padding:0 18px;font-size:14px}
 @media(max-width:900px){
   .nav{min-height:66px;gap:12px}
-  .links{order:3;width:100%;overflow-x:auto;gap:22px;padding-bottom:10px;white-space:nowrap;scrollbar-width:none}
+  .links{order:3;width:100%;flex-wrap:wrap;gap:8px 18px;padding-bottom:10px;font-size:14px}
   .links::-webkit-scrollbar{display:none}
 }
 
@@ -371,3 +371,12 @@ footer a{color:var(--gold2)}
 .sempty{padding:18px 8px 10px;color:var(--mu);font-size:14px;text-align:center;display:none}
 .sempty.on{display:block}
 @media(max-width:640px){.sbox .spanel{width:min(520px,calc(100vw - 24px))}}
+
+/* submission page */
+.send-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);max-width:860px}
+.send-card p{color:var(--mu);margin-bottom:10px}
+.send-card .send-note{font-size:15px;color:rgba(255,255,255,.62)}
+.send-card .btn{margin-top:14px}
+.form-embed{margin-top:26px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.form-embed iframe{display:block;width:100%;height:1080px;border:0}
+@media(max-width:640px){.form-embed iframe{height:1650px}.send-card{padding:20px}}

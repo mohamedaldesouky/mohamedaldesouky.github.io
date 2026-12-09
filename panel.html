@@ -78,9 +78,9 @@ a{color:var(--gold)}
     <label for="summary">الملخص (سطر أو سطرين)</label>
     <textarea id="summary" placeholder="ملخص قصير يظهر تحت العنوان في الكروت."></textarea>
 
-    <label for="cover">صورة الغلاف (اختياري)</label>
-    <input id="cover" type="file" accept="image/jpeg,image/png,image/webp">
-    <div class="hint">الأفضل صورة عرضية بنسبة 16:9. لو مفيش صورة، الكارت هيظهر من غير غلاف.</div>
+    <label for="cover">صورة الغلاف (مطلوبة)</label>
+    <input id="cover" type="file" accept="image/jpeg,image/png,image/webp" required>
+    <div class="hint">لازم صورة عرضية بنسبة 16:9 — مش هينفع تنشر من غير صورة غلاف.</div>
 
     <label for="body">نص المقال</label>
     <textarea id="body" class="body" placeholder="اكتب نص المقال. سيب سطر فاضي بين كل فقرة واللي بعدها."></textarea>

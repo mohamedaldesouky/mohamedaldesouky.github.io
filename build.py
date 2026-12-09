@@ -17,6 +17,7 @@ NAV = [
     ("articles", "articles.html", "الأخبار والمقالات", "News & articles"),
     ("research", "research.html", "أبحاث ودراسات", "Research"),
     ("about", "about.html", "عني", "About"),
+    ("submit", "submit.html", "أرسل عملك", "Submit"),
 ]
 
 def badge_svg(gid="lgHero"):
@@ -342,6 +343,35 @@ body = ('<section class="page-hero"><div class="wrap"><div class="hg">\n  <div>\
 open(os.path.join(BASE, "about.html"), "w", encoding="utf-8").write(
     page("about", "عني — أرشيف تحليلي", body, "about"))
 
+# ---------- submit page ----------
+FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSekRR2q-HbztQ6ym-F-m5VlXg6eKwcFTBmw1W_UwMQ-50373Q/viewform"
+submit_body = (
+    '<section class="page-hero"><div class="wrap">\n'
+    '  <h1>%s</h1>\n'
+    '  <p class="in">%s</p>\n</div></section>\n\n'
+    '<section class="sec"><div class="wrap">\n'
+    '  <div class="send-card">\n'
+    '    <p>%s</p>\n'
+    '    <p class="send-note">%s</p>\n'
+    '    <a class="btn solid" href="%s" target="_blank" rel="noopener">%s</a>\n'
+    '  </div>\n'
+    '  <div class="form-embed">\n'
+    '    <iframe src="%s?embedded=true" title="%s" loading="lazy"></iframe>\n'
+    '  </div>\n'
+    '</div></section>\n'
+    % (bi("أرسل عملك", "Send your work"),
+       bi("باب مفتوح للمشاركة: لو عندك مقال أو بحث أو خبر عايز تنشره على الموقع، ابعتلي من هنا.",
+          "An open door: if you have an article, a study or a news piece you would like published here, send it from this page."),
+       bi("كل اللي بيوصل بيتقرأ بنفسي قبل النشر، ومش كل عمل بيتنشر: بختار اللي يناسب خط الموقع وطريقة تحريره.",
+          "I read everything that arrives before publishing, and not everything gets published: I pick what fits the site's line and editing."),
+       bi("النموذج محتاج حساب جوجل علشان رفع الملفات، وتكفي واحدة من الاتنين: ملف أو نص مكتوب.",
+          "The form needs a Google account so files can be uploaded, and one of the two is enough: a file or pasted text."),
+       FORM_URL, bi("افتح نموذج الإرسال", "Open the submission form"),
+       FORM_URL, bi("نموذج إرسال الأعمال", "Work submission form")))
+open(os.path.join(BASE, "submit.html"), "w", encoding="utf-8").write(
+    page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit"))
+print("submit page written")
+
 # ---------- research paper page ----------
 paper = PAPER
 c = paper["cover"]
@@ -437,7 +467,8 @@ def build_sitemap():
     """Every public page, regenerated on every build so new articles appear automatically.
     panel.html is left out on purpose: it is the private publishing page and is noindex."""
     pages = [("index.html", "1.0"), ("articles.html", "0.8"),
-             ("research.html", "0.8"), ("about.html", "0.6")]
+             ("research.html", "0.8"), ("about.html", "0.6"),
+             ("submit.html", "0.6")]
     for a in ARTICLES:
         pages.append((a.get("href") or "article.html", "0.7"))
     for r in RESEARCH:
