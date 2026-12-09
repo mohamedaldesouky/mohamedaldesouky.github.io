@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-import re, os, json
+import re, os, json, datetime
 BASE = os.path.dirname(os.path.abspath(__file__))
+BUILD_DATE = datetime.date.today().isoformat()
 
 def bi(ar, en):
     return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
+
+SITE_URL = "https://mohamedaldesouky.github.io/analytical-archive"  # change here when the site gets its own domain
 
 NAME = bi("محمد سعد الدسوقي", "Mohamed Saad El-Desouky")
 BRAND = bi("أرشيف تحليلي", "Analytical Archive")
@@ -427,3 +430,36 @@ for idx, a in enumerate(ARTICLES):
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
         page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles"))
     print("article page written:", out_fn, len(prose), "chars")
+
+
+# ---------- sitemap.xml + robots.txt ----------
+def build_sitemap():
+    """Every public page, regenerated on every build so new articles appear automatically.
+    panel.html is left out on purpose: it is the private publishing page and is noindex."""
+    pages = [("index.html", "1.0"), ("articles.html", "0.8"),
+             ("research.html", "0.8"), ("about.html", "0.6")]
+    for a in ARTICLES:
+        pages.append((a.get("href") or "article.html", "0.7"))
+    for r in RESEARCH:
+        pages.append((r.get("href") or "paper.html", "0.7"))
+
+    seen, urls = set(), []
+    for href, prio in pages:
+        if href in seen or href == "panel.html":
+            continue
+        seen.add(href)
+        loc = SITE_URL + "/" if href == "index.html" else SITE_URL + "/" + href
+        urls.append("  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n"
+                    "    <changefreq>weekly</changefreq>\n    <priority>%s</priority>\n  </url>"
+                    % (loc, BUILD_DATE, prio))
+
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n'
+           % "\n".join(urls))
+    open(os.path.join(BASE, "sitemap.xml"), "w", encoding="utf-8").write(xml)
+
+    robots = ("User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE_URL)
+    open(os.path.join(BASE, "robots.txt"), "w", encoding="utf-8").write(robots)
+    print("sitemap.xml + robots.txt written:", len(urls), "pages")
+
+build_sitemap()

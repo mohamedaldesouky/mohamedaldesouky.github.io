@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p dist
           cp -r *.html app.js style.css fonts.css search-index.json photo.jpg fonts covers dist/
+          cp sitemap.xml robots.txt dist/
           cp panel.html panel.js dist/ 2>/dev/null || true
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
