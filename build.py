@@ -6,7 +6,7 @@ BUILD_DATE = datetime.date.today().isoformat()
 def bi(ar, en):
     return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
 
-SITE_URL = "https://mohamedaldesouky.github.io/analytical-archive"  # change here when the site gets its own domain
+SITE_URL = "https://mohamedaldesouky.github.io"  # change here when the site gets its own domain
 
 NAME = bi("محمد سعد الدسوقي", "Mohamed Saad El-Desouky")
 BRAND = bi("أرشيف تحليلي", "Analytical Archive")
@@ -115,8 +115,9 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
             '<meta name="twitter:title" content="%s">\n'
             '<meta name="twitter:description" content="%s">\n'
             '<meta name="twitter:image" content="%s">\n'
+            '<link rel="canonical" href="%s">\n'
             % (e(d), e(ogtype), e("أرشيف تحليلي"), e(og_title), e(d), e(abs_url),
-               e(abs_img), e(og_title), e(og_title), e(d), e(abs_img)))
+               e(abs_img), e(og_title), e(og_title), e(d), e(abs_img), e(abs_url)))
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<title>%s</title>\n%s%s'

@@ -24,7 +24,11 @@
     el.className = 'msg' + (kind ? ' ' + kind : '');
   }
   function token() { return localStorage.getItem(LS_TOKEN) || ''; }
-  function repo() { return localStorage.getItem(LS_REPO) || 'analytical-archive'; }
+  function repo() {
+    var r = localStorage.getItem(LS_REPO) || 'mohamedaldesouky.github.io';
+    if (r === 'analytical-archive') { r = 'mohamedaldesouky.github.io'; localStorage.setItem(LS_REPO, r); }
+    return r;
+  }
   function owner() { return localStorage.getItem(LS_OWNER) || ''; }
 
   async function gh(path, opts) {
