@@ -1,0 +1,429 @@
+# -*- coding: utf-8 -*-
+import re, os, json
+BASE = os.path.dirname(os.path.abspath(__file__))
+
+def bi(ar, en):
+    return '<span data-l="ar">%s</span><span data-l="en">%s</span>' % (ar, en)
+
+NAME = bi("محمد سعد الدسوقي", "Mohamed Saad El-Desouky")
+BRAND = bi("أرشيف تحليلي", "Analytical Archive")
+MONO = "أ ت"
+
+NAV = [
+    ("home", "index.html", "رئيسية", "Home"),
+    ("articles", "articles.html", "الأخبار والمقالات", "News & articles"),
+    ("research", "research.html", "أبحاث ودراسات", "Research"),
+    ("about", "about.html", "عني", "About"),
+]
+
+def badge_svg(gid="lgHero"):
+    """Full lockup: «أرشيف تحليلي» in Aref Ruqaa (vector paths) inside the octagonal gold frame."""
+    s = open(os.path.join(BASE, "logo", "badge_ruqaa.svg"), encoding="utf-8").read()
+    return s.replace("lgHero", gid)
+
+def logo_svg(gid="lgMark", nav=False):
+    """Diamond seal with the «أت» monogram in Aref Ruqaa (vector paths)."""
+    s = open(os.path.join(BASE, "logo", "seal_ruqaa.svg"), encoding="utf-8").read()
+    return s.replace("lgNav", gid)
+
+def header(active):
+    links = "".join(
+        '      <a href="%s"%s>%s</a>\n' % (href, ' class="active"' if key == active else "", bi(ar, en))
+        for key, href, ar, en in NAV)
+    return ('<header>\n  <div class="wrap nav">\n'
+            '    <a href="index.html" class="logo">%s%s</a>\n'
+            '    <nav class="links" aria-label="Main">\n%s    </nav>\n'
+            '    <div class="sbox" id="searchBox"></div>\n'
+            '    <button class="btn ghost lang" id="langBtn" type="button" aria-label="Change language">English</button>\n'
+            '  </div>\n</header>\n' % (logo_svg("lgNav", nav=True), BRAND, links))
+
+ICONS_LI = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.05a4.2 4.2 0 0 1 3.75-2.05c4 0 4.75 2.6 4.75 6V21h-4v-5.5c0-1.3-.03-3-1.85-3-1.85 0-2.13 1.44-2.13 2.9V21h-4z"/></svg>'
+ICONS_FB = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>'
+ICONS_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4.5 7.5 12 13l7.5-5.5"/></svg>'
+
+SOCIAL = [
+    ("mailto:mohamedaldesouky99@gmail.com", "البريد الإلكتروني", "Email", False, ICONS_MAIL),
+    ("https://www.linkedin.com/in/mohamed-saad-aldesouky/", "لينكد إن", "LinkedIn", True, ICONS_LI),
+    ("https://www.facebook.com/share/191LCxY9io/", "فيسبوك", "Facebook", True, ICONS_FB),
+]
+
+FOOTER = ('<footer><div class="wrap">\n'
+          '  <div class="social">\n%s  </div>\n'
+          '  <p>\u00a9 2026 %s</p>\n'
+          '</div></footer>\n'
+          % ("".join('    <a href="%s" aria-label="%s" title="%s"%s>%s</a>\n'
+                     % (href, ar, ar, ' target="_blank" rel="noopener"' if ext else "", icon)
+                     for href, ar, en, ext, icon in SOCIAL),
+             NAME))
+
+def page(slug, title, body, active):
+    return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<title>%s</title>\n'
+            '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="style.css">\n'
+            '</head>\n<body>\n%s\n<main>\n%s</main>\n%s\n'
+            '<script id="searchIndex" type="application/json">%s</script>\n'
+            '<script src="app.js"></script>\n</body>\n</html>\n'
+            % (title, header(active), body, FOOTER, json.dumps(SEARCH, ensure_ascii=False)))
+
+
+ARTICLES = json.load(open(os.path.join(BASE, "articles.json"), encoding="utf-8"))
+
+RESEARCH = json.load(open(os.path.join(BASE, "research.json"), encoding="utf-8"))
+PAPER = json.load(open(os.path.join(BASE, "paper.json"), encoding="utf-8"))
+GCLASS = "g3" if len(RESEARCH) >= 3 else "g2"
+
+ROUTES = {"index.html": "/", "articles.html": "/articles", "research.html": "/research",
+          "about.html": "/about", "article.html": "/article", "paper.html": "/paper",
+          "mauritania.html": "/mauritania"}
+
+def plain(x):
+    return " ".join(re.sub(r"<[^>]+>", " ", x).split())
+
+def build_search():
+    items = []
+    for a in ARTICLES:
+        if a.get("items"):
+            body = " ".join(it.get("x", "") for it in a["items"])
+        else:
+            body = " ".join(a.get("body", []))
+        href = a.get("href", "article.html")
+        items.append({"t": a["t"][0], "s": a["s"][0], "c": a["cat"][0], "d": a["date"][0],
+                      "u": href, "r": ROUTES.get(href, "/"), "k": "مقال", "x": plain(body)})
+    for r in RESEARCH:
+        href = r.get("href", "paper.html")
+        body = " ".join(it.get("x", "") for it in PAPER["body"]) if href == "paper.html" else ""
+        items.append({"t": r["t"][0], "s": r["s"][0], "c": r["kind"][0], "d": str(r["year"]),
+                      "u": href, "r": ROUTES.get(href, "/"), "k": "بحث", "x": plain(body)})
+    return items
+
+SEARCH = build_search()
+open(os.path.join(BASE, "search-index.json"), "w", encoding="utf-8").write(
+    json.dumps(SEARCH, ensure_ascii=False))
+
+AUTHOR_DEFAULT = ["محمد سعد الدسوقي", "Mohamed Saad Eldesouky"]
+
+def author_bi(item, role_ar, role_en):
+    au = item.get("author", AUTHOR_DEFAULT)
+    r = item.get("author_role", [role_ar, role_en])
+    return bi(r[0] + ": " + au[0], r[1] + ": " + au[1])
+
+def inline_cmt(title_ar):
+    return ('        <div class="cmt-inline" data-title="%s">'
+            '<textarea rows="2" placeholder="اكتب تعليق"></textarea>'
+            '<button type="button" class="btn sm">أرسل التعليق</button></div>\n' % title_ar)
+
+def cover_img(item, cls="c-img"):
+    cv = item.get("cover")
+    if not cv:
+        return ""
+    return ('        <a class="%s" href="%s"><img src="%s" alt="%s" loading="lazy" /></a>\n'
+            % (cls, item.get("href", "article.html"), cv, item["t"][0]))
+
+def share_mini(item):
+    return ('        <div class="share-mini" data-title="%s" data-href="%s"></div>\n'
+            % (item["t"][0], item.get("href", "article.html")))
+
+def share_row(title_ar):
+    return '      <div class="share-row" data-title="%s"></div>\n' % title_ar
+
+def art_card(a, with_cmt=True):
+    return ('      <article class="c art">\n'
+            '%s'
+            '        <div class="c-b">\n'
+            '        <div class="meta"><span class="cat">%s</span><span>%s</span><span class="auth">%s</span></div>\n'
+            '        <h3>%s</h3>\n        <p>%s</p>\n'
+            '        <div class="c-actions"><a class="btn solid sm" href="%s">%s</a>\n'
+            '%s'
+            '        </div>\n'
+            '%s'
+            '        </div>\n'
+            '      </article>\n'
+            % (cover_img(a), bi(*a["cat"]), bi(*a["date"]), author_bi(a, "الكاتب والباحث", "Author and researcher"),
+               bi(*a["t"]), bi(*a["s"]), a.get("href", "article.html"), bi("اقرأ المقال", "Read article"),
+               share_mini(a), inline_cmt(a["t"][0]) if with_cmt else ""))
+
+def research_card(r):
+    return ('      <article class="c pp">\n'
+            '%s'
+            '        <div class="c-b">\n'
+            '        <div class="meta"><span class="cat">%s</span><span>%s</span><span>%s</span><span>%s</span><span class="auth">%s</span></div>\n'
+            '        <h3>%s</h3>\n        <p>%s</p>\n'
+            '        <div class="pa"><a class="btn solid sm" href="%s">%s</a>\n'
+            '%s'
+            '        </div>\n'
+            '%s'
+            '        </div>\n'
+            '      </article>\n'
+            % (cover_img(r), bi(*r["kind"]), author_bi(r, "الباحث", "Researcher"), r["year"],
+               bi(r["pages"][0] + " صفحة", r["pages"][1] + " pages"),
+               bi(r["refs"][0] + " مرجعًا", r["refs"][1] + " references"),
+               bi(*r["t"]), bi(*r["s"]), r.get("href", "article.html"),
+               bi("اقرأ البحث", "Read the paper"), share_mini(r), inline_cmt(r["t"][0])))
+
+def more_row(href, ar, en):
+    return ('    <div class="more-row"><a class="btn ghost" href="%s">%s</a></div>\n' % (href, bi(ar, en)))
+
+# ---------- home ----------
+HERO = '''<section class="hero solo">
+  <div class="wrap">
+    <div class="hg">
+      <div>
+        <h1>%s</h1>
+        <div class="role">%s</div>
+        <p class="in">%s</p>
+        <div class="cta">
+          <a class="btn solid" href="articles.html">%s</a>
+        </div>
+        <p class="hero-note">%s</p>
+      </div>
+      <div class="ph">%s</div>
+    </div>
+  </div>
+</section>
+
+''' % (BRAND,
+       bi("تحليلات ودراسات في السياسة", "Analysis and studies in politics"),
+       bi("ننشر تحليلات ودراسات موثّقة في السياسة، بمنطق البحث لا بالانطباع.",
+          "We publish documented analysis and studies in politics, built on research rather than impression."),
+       bi("أحدث الأخبار والمقالات", "Latest news and articles"),
+       bi("موقع شخصي لمحمد سعد الدسوقي، طالب العلوم السياسية بجامعة الإسكندرية: أنشر فيه تحليلات ومقالات وأبحاثًا في السياسة والاقتصاد والقانون الدولي.",
+          "A personal site by Mohamed Saad Eldesouky, political science student at Alexandria University: analysis, articles and research on politics, economy and international law."),
+       badge_svg("lgHero"))
+
+home_body = HERO
+home_body += ('<section id="articles">\n  <div class="wrap">\n    <h2>%s</h2>\n    <div class="%s">\n%s    </div>\n  </div>\n</section>\n'
+              % (bi("أحدث الأخبار والمقالات", "Latest news and articles"), GCLASS,
+                 "".join(art_card(a, with_cmt=False) for a in ARTICLES[:3])))
+home_body += ('<section id="research-latest">\n  <div class="wrap">\n    <h2>%s</h2>\n    <div class="%s">\n%s    </div>\n  </div>\n</section>\n'
+              % (bi("أحدث الأبحاث", "Latest research"), GCLASS,
+                 "".join(research_card(r) for r in RESEARCH[:3])))
+
+open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(
+    page("index", "أرشيف تحليلي — تحليلات وأبحاث في السياسة والقانون", home_body, "home"))
+
+# ---------- articles page ----------
+body = ('<section class="page-hero"><div class="wrap">\n'
+        '  <h1>%s</h1>\n</div></section>\n\n'
+        '<section class="sec"><div class="wrap">\n  <div class="g2">\n%s  </div>\n</div></section>\n'
+        % (bi("الأخبار والمقالات", "News &amp; articles"),
+           "".join(art_card(a) for a in ARTICLES)))
+open(os.path.join(BASE, "articles.html"), "w", encoding="utf-8").write(
+    page("articles", "الأخبار والمقالات — أرشيف تحليلي", body, "articles"))
+
+# ---------- research page ----------
+body = ('<section class="page-hero"><div class="wrap">\n'
+        '  <h1>%s</h1>\n</div></section>\n\n'
+        '<section class="sec"><div class="wrap"><div class="%s">\n%s</div></div></section>\n'
+        % (bi("أبحاث ودراسات", "Research &amp; studies"), GCLASS,
+           "".join(research_card(r) for r in RESEARCH)))
+open(os.path.join(BASE, "research.html"), "w", encoding="utf-8").write(
+    page("research", "أبحاث ودراسات — أرشيف تحليلي", body, "research"))
+
+# ---------- about page (CV) ----------
+def cv_item(date, role, org, extra=()):
+    d = ('    <div class="cv-item">\n      <span class="cv-date">%s</span>\n'
+         '      <div class="cv-role">%s</div>\n' % (bi(*date), bi(*role)))
+    if org:
+        d += '      <div class="cv-org">%s</div>\n' % bi(*org)
+    if extra and all(isinstance(x, str) for x in extra):
+        d += '      <p class="cv-desc">%s</p>\n' % bi(*extra)
+    elif extra:
+        d += '      <ul>\n%s      </ul>\n' % "".join("        <li>%s</li>\n" % bi(*b) for b in extra)
+    return d + '    </div>\n'
+
+def cv_grid(items):
+    return '<div class="cv-grid">\n%s</div>\n' % "".join(cv_item(*i) for i in items)
+
+EDU = [
+    (("سبتمبر 2025 – 2029 (متوقع)", "Sep 2025 – 2029 (Expected)"),
+     ("بكالوريوس العلوم السياسية", "B.A. in Political Science"),
+     ("جامعة الإسكندرية، كلية الدراسات الاقتصادية والعلوم السياسية",
+      "Alexandria University, Faculty of Economic Studies and Political Science"), ()),
+    (("سبتمبر 2024 – سبتمبر 2025", "Sep 2024 – Sep 2025"),
+     ("إدارة الأعمال (دراسة سابقة)", "Business Administration (Previous Studies)"),
+     ("جامعة الجلالة، كلية العلوم الإدارية", "Galala University, Faculty of Administrative Sciences"), ()),
+]
+
+EXP = [
+    (("ديسمبر 2026 – الآن", "Dec 2026 – Present"),
+     ("عضو مجلس الأمن — نموذج محاكاة الأمم المتحدة (AUMUN)",
+      "Security Council Member — Alexandria University Model United Nations (AUMUN)"),
+     ("جامعة الإسكندرية", "Alexandria University"), ()),
+    (("أكتوبر 2026 – الآن", "Oct 2026 – Present"),
+     ("عضو لجنة الموارد البشرية — فريق البحث (الموسم السابع)", "HR Committee Member — Research Team (Season 7)"),
+     ("كلية الدراسات الاقتصادية والعلوم السياسية، جامعة الإسكندرية",
+      "Faculty of Economic Studies and Political Science, Alexandria University"), ()),
+    (("أكتوبر 2026 – الآن", "Oct 2026 – Present"),
+     ("مندوب وعضو لجنة الموارد البشرية — نموذج جامعة الدول العربية (MAL)",
+      "Delegate &amp; HR Committee Member — Model Arab League (MAL)"),
+     ("جامعة الإسكندرية", "Alexandria University"), ()),
+    (("أكتوبر 2025 – يوليو 2026", "Oct 2025 – Jul 2026"),
+     ("عضو فريق البحث (الموسم السادس)", "Research Team Member (Season 6)"),
+     ("كلية الدراسات الاقتصادية والعلوم السياسية، جامعة الإسكندرية",
+      "Faculty of Economic Studies and Political Science, Alexandria University"),
+     ("باحث في قسم الفقرات الإضافية (الشأن الأوروبي)، وعضو نادي الكتب، وعضو لجنة الجودة.",
+      "Researcher in the Additional Paragraphs Department (European Affairs), Book Club member, and Quality Committee member.")),
+]
+
+PROG = [
+    (("2024 – الآن", "2024 – Present"), ("منحة USAID", "USAID Scholarship"),
+     ("اختير لمنحة أكاديمية وقيادية تنافسية ممولة من الولايات المتحدة تدعم الدراسة الجامعية والتطوير المهني.",
+      "Selected for a competitive U.S.-funded academic and leadership scholarship supporting undergraduate studies and professional development."), ()),
+    (("فبراير 2025", "Feb 2025"), ("برنامج إعداد قادة مصر 2030", "Egypt 2030 Leaders Preparation Program"),
+     ("أكاديمية انطلاقة", "Entlaka Academy"), ()),
+    (("سبتمبر 2024", "Sep 2024"), ("معهد البحث الصيفي Summer@AUC لمبادرة رواد مصر من USAID",
+      "Summer@AUC Research Institute for USAID Egyptian Pioneers"),
+     ("الجامعة الأمريكية بالقاهرة", "The American University in Cairo"),
+     [(("أتمّ تدريبًا مكثفًا في مناهج البحث الأكاديمي وقدّم مشروع بحث ختامي.",
+        "Completed intensive training in academic research methodologies and delivered a capstone research project."))]),
+]
+
+CERT = [
+    (("ديسمبر 2026", "Dec 2026"), ("مقدمة في العلاقات الدولية", "Introducing International Relations"),
+     ("الجامعة المفتوحة (OpenLearn) — شهادة مشاركة، 8 ساعات",
+      "The Open University (OpenLearn) — Statement of participation, 8 hours")),
+    (("نوفمبر 2026", "Nov 2026"), ("علم النفس الاستراتيجي", "Strategic Psychology"),
+     ("مركز الرؤية للدراسات السياسية والاستراتيجية", "Al-Roya Center for Political and Strategic Studies")),
+    (("أبريل 2026", "Apr 2026"), ("استراتيجيات القوة: البعد الأمني والعسكري في العلاقات الدولية",
+      "Power Strategies: Security and Military Dimension in International Relations"), ("MEGAS", "MEGAS")),
+    (("فبراير 2025", "Feb 2025"), ("الماجستير التنفيذي في القيادة والإدارة (شهادة مهنية، الدفعة 46)",
+      "Executive Master of Leadership and Management (Professional Certificate, Class 46)"),
+     ("أكاديمية انطلاقة", "Entlaka Academy")),
+    (("فبراير 2025", "Feb 2025"), ("مدرب معتمد — تنمية مهارات القيادة والإدارة (رخصة تدريب)",
+      "Certified Trainer — Leadership and Management Skills Development (Training License)"),
+     ("أكاديمية انطلاقة", "Entlaka Academy")),
+    (("فبراير 2025", "Feb 2025"), ("الحاسب الآلي ومايكروسوفت أوفيس 2021", "Computer and Microsoft Office 2021"),
+     ("أكاديمية انطلاقة", "Entlaka Academy")),
+]
+
+SKILLS = [
+    (("البحث والدبلوماسية", "Research &amp; Diplomacy"),
+     [("الكتابة السياسية والتحليلية", "Political &amp; Analytical Writing"), ("البحث الأكاديمي", "Academic Research"),
+      ("التفاوض الدبلوماسي", "Diplomatic Negotiation"), ("الخطابة", "Public Speaking"), ("ضمان الجودة", "Quality Assurance")]),
+    (("الإدارة والموارد البشرية", "Management &amp; HR"),
+     [("تنسيق الموارد البشرية", "Human Resources Coordination"), ("المقابلات وتقييم الأداء", "Interviewing &amp; Performance Evaluation"),
+      ("تطوير الفرق", "Team Development"), ("القيادة", "Leadership")]),
+    (("الرقمي والتقني", "Digital &amp; Technical"),
+     [("التسويق الرقمي", "Digital Marketing"), ("إدارة وسائل التواصل الاجتماعي", "Social Media Management"),
+      ("مونتاج الفيديو", "Video Editing"), ("البرمجة", "Programming"), ("حزمة مايكروسوفت أوفيس (وورد، باوربوينت، إكسل)", "Microsoft Office Suite (Word, PowerPoint, Excel)")]),
+    (("اللغات", "Languages"),
+     [("العربية (اللغة الأم)", "Arabic (Native)"), ("الإنجليزية (B1 – متوسط)", "English (B1 – Intermediate)")]),
+]
+
+skills_html = ""
+for label, items in SKILLS:
+    line = '<span class="sep">·</span>'.join(bi(*i) for i in items)
+    skills_html += ('    <div class="skill-group">\n      <h3>%s</h3>\n      <p class="skills-line">%s</p>\n    </div>\n'
+                    % (bi(*label), line))
+
+PROFILE = ("طالب بجامعة الإسكندرية، وحاصل على منحة USAID، مع خبرة عملية في البحث الجيوسياسي والمحاكاة الدبلوماسية وتنسيق الموارد البشرية. كتب أوراقًا في الشؤون الأوروبية، وراجع أوراقًا أكاديمية، وشارك في تقييم أعضاء فرق طلابية في مبادرات جامعية. يطمح لبناء مسار مهني في العلاقات الدولية والشؤون الخارجية والسلك الدبلوماسي.",
+           "Student at Alexandria University and USAID Scholarship recipient with hands-on experience in geopolitical research, diplomatic simulation, and HR coordination. Has authored papers on European affairs, reviewed academic papers, and evaluated student team members across university initiatives. Aspiring to build a career in international relations, foreign affairs, and diplomatic service.")
+
+body = ('<section class="page-hero"><div class="wrap"><div class="hg">\n  <div>\n'
+        '    <h1>%s</h1>\n    <p class="in">%s</p>\n  </div>\n'
+        '  <div class="ph"><img src="photo.jpg" alt="محمد سعد الدسوقي" loading="eager" /></div>\n</div></div></section>\n\n'
+        '<section class="sec"><div class="wrap cv">\n'
+        '  <h2>%s</h2>\n%s'
+        '  <h2>%s</h2>\n%s'
+        '  <h2>%s</h2>\n%s'
+        '  <h2>%s</h2>\n%s'
+        '  <h2>%s</h2>\n%s'
+        '</div></section>\n'
+        % (bi("عني", "About"), bi(*PROFILE),
+           bi("التعليم", "Education"), cv_grid(EDU),
+           bi("الأنشطة والخبرة", "Activities and experience"), cv_grid(EXP),
+           bi("البرامج والمنح", "Programs and scholarships"), cv_grid(PROG),
+           bi("الشهادات والتدريب", "Certificates and training"), cv_grid(CERT),
+           bi("المهارات واللغات", "Skills and languages"), skills_html))
+open(os.path.join(BASE, "about.html"), "w", encoding="utf-8").write(
+    page("about", "عني — أرشيف تحليلي", body, "about"))
+
+# ---------- research paper page ----------
+paper = PAPER
+c = paper["cover"]
+students = "".join('        <tr><td>%s</td><td>%s</td></tr>\n' % (n, seat) for n, seat in c["students"])
+cover_html = ('<section class="paper-cover"><div class="wrap">\n'
+              '  <div class="uni">%s</div>\n'
+              '  <div class="dept">%s</div>\n'
+              '  <div class="kicker">%s</div>\n'
+              '  <h1>%s</h1>\n'
+              '  <div class="byline"><span class="av">%s</span><span>%s</span></div>\n'
+              '  <div class="sup"><b>تحت إشراف</b>%s</div>\n'
+              '  <div class="lbl">%s</div>\n'
+              '  <table><thead><tr><th>الاسم</th><th>رقم الجلوس</th></tr></thead><tbody>\n%s  </tbody></table>\n'
+              '</div></section>\n\n'
+              % (c["faculty"], c["dept"], c["kicker"], c["title"],
+                 c.get("author", AUTHOR_DEFAULT)[0][:1].upper(),
+                 author_bi(c, "الباحث", "Researcher"),
+                 "<br />".join(c["supervisors"]), c["students_label"], students))
+
+def render_paper_item(it):
+    if it["t"] == "h2":
+        if it.get("sid"):
+            return '    <h2 id="%s">%s</h2>\n' % (it["sid"], it["x"])
+        return '    <h2>%s</h2>\n' % it["x"]
+    if it["t"] == "h3":
+        return '    <h3>%s</h3>\n' % it["x"]
+    if it["t"] == "lead":
+        return '    <p class="plead">%s</p>\n' % it["x"]
+    if it["t"] == "fn":
+        return '    <p class="fn">%s</p>\n' % it["x"]
+    return '    <p>%s</p>\n' % it["x"]
+
+def with_section_ids(body):
+    out, toc, n = [], [], 0
+    for it in body:
+        if it["t"] == "h2":
+            n += 1
+            sid = "s%d" % n
+            toc.append((sid, it["x"]))
+            out.append(dict(it, sid=sid))
+        else:
+            out.append(it)
+    return out, toc
+
+pitems, ptoc = with_section_ids(paper["body"])
+toc_html = ('<nav class="toc" aria-label="فهرس المحتويات">\n'
+            '  <div class="toc-t">%s</div>\n  <ol>\n%s  </ol>\n</nav>\n'
+            % (bi("فهرس المحتويات", "Table of contents"),
+               "".join('    <li><a href="#%s">%s</a></li>\n' % (sid, txt) for sid, txt in ptoc)))
+
+paper_cv = ('<div class="wrap"><figure class="art-cover">'
+            '<img src="%s" alt="%s" /></figure></div>\n\n'
+            % (paper["cover_img"], c["title"])) if paper.get("cover_img") else ""
+paper_body = (cover_html + paper_cv +
+              '<section class="sec"><div class="wrap"><div class="paper-layout">\n%s'
+              '  <article class="prose paper">\n%s  </article>\n</div></div></section>\n'
+              '<div class="wrap">%s</div>\n\n'
+              '<div class="wrap"><div class="cmt-slot"></div></div>\n'
+              % (toc_html, "".join(render_paper_item(it) for it in pitems), share_row(c["title"])))
+open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
+    page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research"))
+print("paper page written")
+
+
+# ---------- article pages ----------
+for idx, a in enumerate(ARTICLES):
+    if a.get("items"):
+        prose = "".join(render_paper_item(it) for it in a["items"])
+    else:
+        prose = "".join("    <p>%s</p>\n" % p for p in a["body"])
+    cv_html = ('<div class="wrap"><figure class="art-cover"><img src="%s" alt="%s" /></figure></div>\n\n'
+               % (a["cover"], a["t"][0])) if a.get("cover") else ""
+    art_body = ('<section class="art-hero"><div class="wrap">\n'
+                '  <div class="meta"><span class="cat">%s</span><span>%s</span></div>\n'
+                '  <h1>%s</h1>\n'
+                '  <div class="byline"><span class="av">%s</span><span>%s</span></div>\n</div></section>\n\n'
+                '%s'
+                '<div class="wrap">\n  <article class="prose">\n%s  </article>\n</div>\n\n'
+                '<div class="wrap">%s</div>\n\n'
+                '<div class="wrap"><div class="cmt-slot"></div></div>\n'
+                % (bi(*a["cat"]), bi(*a["date"]),
+                   bi(*a["t"]), a.get("author", AUTHOR_DEFAULT)[0][:1].upper(),
+                   author_bi(a, "الكاتب والباحث", "Author and researcher"), cv_html, prose,
+                   share_row(a["t"][0])))
+    out_fn = a.get("href") or "article.html"
+    open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
+        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles"))
+    print("article page written:", out_fn, len(prose), "chars")
