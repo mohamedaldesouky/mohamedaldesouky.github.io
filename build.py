@@ -61,6 +61,30 @@ FOOTER = ('<footer><div class="wrap">\n'
              NAME))
 
 SITE_DESC = "مقالات وأبحاث في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي."
+
+# WebSite structured data for the home page (Google site names).
+# Google asks for this on the home page only: "you only need to add this markup
+# to the home page of your site".
+_PERSON = {
+    "@type": "Person",
+    "@id": SITE_URL + "/#person",
+    "name": "محمد سعد الدسوقي",
+    "alternateName": "Mohamed Saad El-Desouky",
+    "url": SITE_URL + "/about.html",
+}
+SITE_JSONLD = json.dumps({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": SITE_URL + "/#website",
+    "name": "أرشيف تحليلي",
+    "alternateName": ["Analytical Archive", "أرشيف تحليلي — محمد سعد الدسوقي"],
+    "url": SITE_URL + "/",
+    "inLanguage": "ar",
+    "description": SITE_DESC,
+    "publisher": _PERSON,
+    "author": _PERSON,
+}, ensure_ascii=False, indent=2)
+SITE_JSONLD_HTML = '<script type="application/ld+json">\n%s\n</script>\n' % SITE_JSONLD
 DEFAULT_IMG = "covers/cover-brand.jpg"
 
 def short_desc(txt, n=200):
@@ -71,7 +95,7 @@ def short_desc(txt, n=200):
     return cut.rstrip("،,. ") + "…"
 
 def page(slug, title, body, active, reading=False, desc=None, image=None,
-         ogtype="website", url=None):
+         ogtype="website", url=None, extra_head=""):
     prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
     abs_url = url or (SITE_URL + "/" if slug == "index" else SITE_URL + "/" + slug + ".html")
     abs_img = SITE_URL + "/" + (image or DEFAULT_IMG)
@@ -95,12 +119,12 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
                e(abs_img), e(og_title), e(og_title), e(d), e(abs_img)))
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>%s</title>\n%s'
+            '<title>%s</title>\n%s%s'
             '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="style.css">\n'
             '</head>\n<body>\n%s%s\n<main>\n%s</main>\n%s'
             '<script id="searchIndex" type="application/json">%s</script>\n'
             '<script src="app.js"></script>\n</body>\n</html>\n'
-            % (title, meta, prog, header(active), body, FOOTER,
+            % (title, meta, extra_head, prog, header(active), body, FOOTER,
                json.dumps(SEARCH, ensure_ascii=False)))
 
 
@@ -261,7 +285,8 @@ home_body += ('<section id="research-latest">\n  <div class="wrap">\n    <h2>%s<
 
 open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(
     page("index", "أرشيف تحليلي — تحليلات وأبحاث في السياسة والقانون", home_body, "home",
-         desc="أرشيف تحليلي: مقالات وأبحاث ودراسات في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي."))
+         desc="أرشيف تحليلي: مقالات وأبحاث ودراسات في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي.",
+         extra_head=SITE_JSONLD_HTML))
 
 # ---------- articles page ----------
 body = ('<section class="page-hero"><div class="wrap">\n'
