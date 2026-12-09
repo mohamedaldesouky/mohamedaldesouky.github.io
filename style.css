@@ -380,8 +380,12 @@ footer a{color:var(--gold2)}
 @media(max-width:640px){.send-card{padding:20px}}
 
 /* reading progress bar (article + research pages only) */
-.rprog{position:fixed;inset-block-start:0;inset-inline:0;height:3px;z-index:60;background:rgba(255,255,255,.05);pointer-events:none}
-.rprog i{display:block;height:100%;width:0;background:var(--metal);box-shadow:0 0 10px rgba(201,162,75,.5)}
+.rprog{position:fixed;inset-block-start:0;inset-inline:0;height:5px;z-index:999;pointer-events:none;
+  background:rgba(255,255,255,.12);box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.rprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a77d2c,#f6e6bb 55%,#c9a24b);
+  box-shadow:0 0 12px rgba(201,162,75,.85);border-start-end-radius:4px;border-end-end-radius:4px;
+  transition:width .08s linear}
+@media(max-width:640px){.rprog{height:6px}.rprog i{border-start-end-radius:5px;border-end-end-radius:5px}}
 
 /* soft reveal on scroll: only applied by JS, so content stays visible without it */
 .rv{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
