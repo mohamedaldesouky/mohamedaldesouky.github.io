@@ -344,6 +344,10 @@ footer a{color:var(--gold2)}
 /* article / paper cover + share row */
 .art-cover{max-width:780px;margin:36px auto 0;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);line-height:0}
 .art-cover img{display:block;width:100%;height:auto}
+/* gentle entrance for the cover image: opacity and a slight scale only, so nothing moves on the page */
+@keyframes coverIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
+.art-cover img{animation:coverIn .55s var(--ease) both}
+@media(prefers-reduced-motion:reduce){.art-cover img{animation:none;opacity:1;transform:none}}
 .share-row{display:flex;align-items:center;gap:10px;max-width:780px;margin:36px auto 0;padding-top:26px;border-top:1px solid var(--line-2);flex-wrap:wrap}
 .share-lbl{color:var(--gold);font-weight:700;font-size:14px;margin-inline-end:6px;letter-spacing:.02em}
 .sh{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(201,162,75,.42);background:rgba(201,162,75,.06);color:var(--gold2);transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease);cursor:pointer;padding:0;text-decoration:none}
