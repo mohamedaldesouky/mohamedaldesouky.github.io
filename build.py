@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import re, os, json, datetime, math
+import re, os, json, datetime, math, html
 BASE = os.path.dirname(os.path.abspath(__file__))
 BUILD_DATE = datetime.date.today().isoformat()
 
@@ -60,16 +60,48 @@ FOOTER = ('<footer><div class="wrap">\n'
                      for href, ar, en, ext, icon in SOCIAL),
              NAME))
 
-def page(slug, title, body, active, reading=False):
+SITE_DESC = "مقالات وأبحاث في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي."
+DEFAULT_IMG = "covers/cover-brand.jpg"
+
+def short_desc(txt, n=200):
+    txt = re.sub(r"\s+", " ", (txt or "")).strip()
+    if len(txt) <= n:
+        return txt
+    cut = txt[:n].rsplit(" ", 1)[0]
+    return cut.rstrip("،,. ") + "…"
+
+def page(slug, title, body, active, reading=False, desc=None, image=None,
+         ogtype="website", url=None):
     prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
+    abs_url = url or (SITE_URL + "/" if slug == "index" else SITE_URL + "/" + slug + ".html")
+    abs_img = SITE_URL + "/" + (image or DEFAULT_IMG)
+    og_title = title.replace(" — أرشيف تحليلي", "")
+    d = short_desc(desc or SITE_DESC)
+    e = lambda v: html.escape(v, quote=True)
+    meta = ('<meta name="description" content="%s">\n'
+            '<meta property="og:type" content="%s">\n'
+            '<meta property="og:site_name" content="%s">\n'
+            '<meta property="og:locale" content="ar_AR">\n'
+            '<meta property="og:title" content="%s">\n'
+            '<meta property="og:description" content="%s">\n'
+            '<meta property="og:url" content="%s">\n'
+            '<meta property="og:image" content="%s">\n'
+            '<meta property="og:image:alt" content="%s">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta name="twitter:title" content="%s">\n'
+            '<meta name="twitter:description" content="%s">\n'
+            '<meta name="twitter:image" content="%s">\n'
+            % (e(d), e(ogtype), e("أرشيف تحليلي"), e(og_title), e(d), e(abs_url),
+               e(abs_img), e(og_title), e(og_title), e(d), e(abs_img)))
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>%s</title>\n'
+            '<title>%s</title>\n%s'
             '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="style.css">\n'
             '</head>\n<body>\n%s%s\n<main>\n%s</main>\n%s'
             '<script id="searchIndex" type="application/json">%s</script>\n'
             '<script src="app.js"></script>\n</body>\n</html>\n'
-            % (title, prog, header(active), body, FOOTER, json.dumps(SEARCH, ensure_ascii=False)))
+            % (title, meta, prog, header(active), body, FOOTER,
+               json.dumps(SEARCH, ensure_ascii=False)))
 
 
 ARTICLES = json.load(open(os.path.join(BASE, "articles.json"), encoding="utf-8"))
@@ -149,8 +181,11 @@ def share_mini(item):
     return ('        <div class="share-mini" data-title="%s" data-href="%s"></div>\n'
             % (item["t"][0], item.get("href", "article.html")))
 
+CONTACT_MAIL = "mohamedaldesouky99@gmail.com"
+
 def share_row(title_ar):
-    return '      <div class="share-row" data-title="%s"></div>\n' % title_ar
+    return ('      <div class="share-row" data-title="%s" data-mail="%s"></div>\n'
+            % (html.escape(title_ar, quote=True), CONTACT_MAIL))
 
 def art_card(a, with_cmt=True):
     return ('      <article class="c art">\n'
@@ -225,7 +260,8 @@ home_body += ('<section id="research-latest">\n  <div class="wrap">\n    <h2>%s<
                  "".join(research_card(r) for r in RESEARCH[:3])))
 
 open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(
-    page("index", "أرشيف تحليلي — تحليلات وأبحاث في السياسة والقانون", home_body, "home"))
+    page("index", "أرشيف تحليلي — تحليلات وأبحاث في السياسة والقانون", home_body, "home",
+         desc="أرشيف تحليلي: مقالات وأبحاث ودراسات في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي."))
 
 # ---------- articles page ----------
 body = ('<section class="page-hero"><div class="wrap">\n'
@@ -234,7 +270,8 @@ body = ('<section class="page-hero"><div class="wrap">\n'
         % (bi("الأخبار والمقالات", "News &amp; articles"),
            "".join(art_card(a) for a in ARTICLES)))
 open(os.path.join(BASE, "articles.html"), "w", encoding="utf-8").write(
-    page("articles", "الأخبار والمقالات — أرشيف تحليلي", body, "articles"))
+    page("articles", "الأخبار والمقالات — أرشيف تحليلي", body, "articles",
+         desc="كل المقالات والأخبار المنشورة على أرشيف تحليلي: السياسة، والاقتصاد، والأمن، والقانون الدولي."))
 
 # ---------- research page ----------
 body = ('<section class="page-hero"><div class="wrap">\n'
@@ -243,7 +280,8 @@ body = ('<section class="page-hero"><div class="wrap">\n'
         % (bi("أبحاث ودراسات", "Research &amp; studies"), GCLASS,
            "".join(research_card(r) for r in RESEARCH)))
 open(os.path.join(BASE, "research.html"), "w", encoding="utf-8").write(
-    page("research", "أبحاث ودراسات — أرشيف تحليلي", body, "research"))
+    page("research", "أبحاث ودراسات — أرشيف تحليلي", body, "research",
+         desc="الأبحاث والدراسات المنشورة على أرشيف تحليلي، ومنها الأوراق الأكاديمية في القانون الدولي."))
 
 # ---------- about page (CV) ----------
 def cv_item(date, role, org, extra=()):
@@ -362,7 +400,8 @@ body = ('<section class="page-hero"><div class="wrap"><div class="hg">\n  <div>\
            bi("الشهادات والتدريب", "Certificates and training"), cv_grid(CERT),
            bi("المهارات واللغات", "Skills and languages"), skills_html))
 open(os.path.join(BASE, "about.html"), "w", encoding="utf-8").write(
-    page("about", "عني — أرشيف تحليلي", body, "about"))
+    page("about", "عني — أرشيف تحليلي", body, "about",
+         desc="محمد سعد الدسوقي: باحث في العلاقات الدولية والشؤون الخارجية، طالب بجامعة الإسكندرية وحاصل على منحة USAID."))
 
 # ---------- submit page ----------
 FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSekRR2q-HbztQ6ym-F-m5VlXg6eKwcFTBmw1W_UwMQ-50373Q/viewform?hl=ar"
@@ -383,7 +422,8 @@ submit_body = (
           "I read everything that arrives before publishing, and not everything gets published: I pick what fits the site's line and editing."),
        FORM_URL, bi("افتح نموذج الإرسال", "Open the submission form")))
 open(os.path.join(BASE, "submit.html"), "w", encoding="utf-8").write(
-    page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit"))
+    page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit",
+         desc="أرسل مقالك أو بحثك للنشر على أرشيف تحليلي. كل ما يصل يُقرأ قبل النشر."))
 print("submit page written")
 
 # ---------- 404 page ----------
@@ -403,7 +443,8 @@ nf_body = (
        bi("الرابط اللي فتحته مش موجود على الموقع. ممكن يكون اتغيّر أو اتشال، أو فيه حرف ناقص في العنوان.",
           "The link you opened is not on the site. It may have changed or been removed, or there is a typo in the address."),
        bi("ارجع للرئيسية", "Back to the homepage")))
-nf_html = page("404", "الصفحة غير موجودة — أرشيف تحليلي", nf_body, "")
+nf_html = page("404", "الصفحة غير موجودة — أرشيف تحليلي", nf_body, "",
+               desc="الصفحة المطلوبة غير موجودة على أرشيف تحليلي.")
 nf_html = re.sub(r'(href|src)="(?!https?:|//|/|#|mailto:|tel:|data:)([^"]+)"',
                  lambda m: '%s="%s/%s"' % (m.group(1), SITE_URL, m.group(2)), nf_html)
 open(os.path.join(BASE, "404.html"), "w", encoding="utf-8").write(nf_html)
@@ -469,7 +510,9 @@ paper_body = (cover_html + paper_cv +
               '<div class="wrap"><div class="cmt-slot"></div></div>\n'
               % (toc_html, "".join(render_paper_item(it) for it in pitems), share_row(c["title"])))
 open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
-    page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True))
+    page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True,
+         desc=RESEARCH[0]["s"][0], image=paper.get("cover_img"), ogtype="article",
+         url=SITE_URL + "/paper.html"))
 print("paper page written")
 
 
@@ -496,7 +539,9 @@ for idx, a in enumerate(ARTICLES):
                    share_row(a["t"][0])))
     out_fn = a.get("href") or "article.html"
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
-        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles", True))
+        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles", True,
+             desc=a["s"][0], image=a.get("cover"), ogtype="article",
+             url=SITE_URL + "/" + out_fn))
     print("article page written:", out_fn, len(prose), "chars")
 
 

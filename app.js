@@ -68,13 +68,15 @@ rF(); initLang();
   var wa='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2Zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.05-1.05.24-3.53-.73-2.98-1.18-4.85-4.25-5-4.45-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.65-.08.17-.2.73-.85.93-1.15.2-.3.39-.24.66-.14.27.1 1.71.81 2.01.96.3.15.5.22.57.35.07.13.07.75-.17 1.43Z"/></svg>';
   var fb='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.87.24-1.46 1.49-1.46H16.6V4.44A20.6 20.6 0 0 0 14.28 4.3c-2.32 0-3.9 1.42-3.9 4.02v2.18H7.9v3h2.48V21h3.12Z"/></svg>';
   var cp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.23"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.1a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>';
+  var mail='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4.5 7.5 12 13l7.5-5.5"/></svg>';
   Array.prototype.forEach.call(rows,function(row){
     var url=window.location.href.split('#')[0];
     var title=row.getAttribute('data-title')||document.title;
     row.innerHTML='<span class="share-lbl">'+(ar?'شارك':'Share')+'</span>'
       +'<a class="sh" target="_blank" rel="noopener" aria-label="WhatsApp" href="https://wa.me/?text='+encodeURIComponent(title+' — '+url)+'">'+wa+'</a>'
       +'<a class="sh" target="_blank" rel="noopener" aria-label="Facebook" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'">'+fb+'</a>'
-      +'<button class="sh" type="button" aria-label="'+(ar?'انسخ الرابط':'Copy link')+'">'+cp+'</button>';
+      +'<button class="sh" type="button" aria-label="'+(ar?'انسخ الرابط':'Copy link')+'">'+cp+'</button>'
+      +'<a class="sh txt" href="mailto:'+(row.getAttribute('data-mail')||'')+'?subject='+encodeURIComponent(title)+'" aria-label="'+(ar?'تواصل معايا':'Contact me')+'">'+mail+'<span>'+(ar?'تواصل معايا':'Contact me')+'</span></a>';
     var b=row.querySelector('button');
     b.onclick=function(){
       var done=function(){ b.classList.add('ok'); b.setAttribute('title',ar?'اتنسخ':'Copied'); setTimeout(function(){ b.classList.remove('ok'); },1600); };

@@ -354,6 +354,9 @@ footer a{color:var(--gold2)}
 .sh:hover{background:rgba(201,162,75,.16);border-color:var(--gold);color:#fff}
 .sh svg{width:18px;height:18px;display:block}
 .sh.ok{background:var(--gold);border-color:var(--gold);color:#080500}
+.sh.txt{width:auto;height:42px;padding:0 18px;gap:8px;display:inline-flex;align-items:center;border-radius:999px;font:700 14px var(--fb);letter-spacing:0;text-decoration:none}
+.sh.txt svg{width:17px;height:17px;flex:none}
+.sh.txt:hover{color:#fff}
 
 /* small share icons inside cards */
 .c-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px}
