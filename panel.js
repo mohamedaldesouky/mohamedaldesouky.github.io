@@ -24,7 +24,7 @@
     el.className = 'msg' + (kind ? ' ' + kind : '');
   }
   function token() { return localStorage.getItem(LS_TOKEN) || ''; }
-  function repo() { return localStorage.getItem(LS_REPO) || ''; }
+  function repo() { return localStorage.getItem(LS_REPO) || 'analytical-archive'; }
   function owner() { return localStorage.getItem(LS_OWNER) || ''; }
 
   async function gh(path, opts) {
@@ -150,7 +150,7 @@
 
   $('date').value = todayAr();
   if (token()) $('token').value = token();
-  if (repo()) $('repo').value = repo();
+  $('repo').value = repo();
   $('saveBtn').addEventListener('click', saveSetup);
   $('publishBtn').addEventListener('click', publish);
 })();
