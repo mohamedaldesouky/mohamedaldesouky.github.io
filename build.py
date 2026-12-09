@@ -386,6 +386,29 @@ open(os.path.join(BASE, "submit.html"), "w", encoding="utf-8").write(
     page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit"))
 print("submit page written")
 
+# ---------- 404 page ----------
+# GitHub Pages serves this file for any unknown path under the project, so every
+# asset and internal link is rewritten to an absolute URL: relative paths would
+# break for a missing page nested several folders deep.
+nf_body = (
+    '<section class="page-hero"><div class="wrap">\n'
+    '  <div class="kicker">%s</div>\n'
+    '  <h1>%s</h1>\n'
+    '  <p class="in">%s</p>\n</div></section>\n\n'
+    '<div class="wrap nf">\n'
+    '  <a class="btn solid" href="index.html">%s</a>\n'
+    '</div>\n'
+    % (bi("خطأ ٤٠٤", "Error 404"),
+       bi("الصفحة غير موجودة", "Page not found"),
+       bi("الرابط اللي فتحته مش موجود على الموقع. ممكن يكون اتغيّر أو اتشال، أو فيه حرف ناقص في العنوان.",
+          "The link you opened is not on the site. It may have changed or been removed, or there is a typo in the address."),
+       bi("ارجع للرئيسية", "Back to the homepage")))
+nf_html = page("404", "الصفحة غير موجودة — أرشيف تحليلي", nf_body, "")
+nf_html = re.sub(r'(href|src)="(?!https?:|//|/|#|mailto:|tel:|data:)([^"]+)"',
+                 lambda m: '%s="%s/%s"' % (m.group(1), SITE_URL, m.group(2)), nf_html)
+open(os.path.join(BASE, "404.html"), "w", encoding="utf-8").write(nf_html)
+print("404 page written")
+
 # ---------- research paper page ----------
 paper = PAPER
 c = paper["cover"]

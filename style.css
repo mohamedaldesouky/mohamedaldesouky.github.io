@@ -305,6 +305,9 @@ footer a{color:var(--gold2)}
 .page-hero{text-align:center;padding:64px 0 46px}
 .page-hero h1{margin-inline:auto}
 .page-hero h1::after{content:"";display:block;width:64px;height:2px;margin:18px auto 0;background:var(--metal);border-radius:2px;opacity:.9}
+.page-hero .kicker{color:var(--gold);font-weight:700;font-size:14px;letter-spacing:.1em;margin-bottom:10px}
+.nf{text-align:center;padding:0 0 96px}
+@media(max-width:640px){.nf{padding-bottom:72px}}
 @media(max-width:640px){.meta > span + span{padding-inline-start:0}.meta > span + span::before{display:none}.meta{gap:2px 12px}}
 
 /* hero intro line */
