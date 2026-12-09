@@ -383,22 +383,9 @@ footer a{color:var(--gold2)}
 .rprog{position:fixed;inset-block-start:0;inset-inline:0;height:3px;z-index:60;background:rgba(255,255,255,.05);pointer-events:none}
 .rprog i{display:block;height:100%;width:0;background:var(--metal);box-shadow:0 0 10px rgba(201,162,75,.5)}
 
-/* back to top */
-.totop{position:fixed;inset-inline-end:18px;bottom:18px;z-index:55;display:inline-flex;align-items:center;gap:7px;
-  min-height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(201,162,75,.5);
-  background:rgba(8,16,31,.9);backdrop-filter:blur(10px) saturate(140%);color:var(--gold2);
-  font:700 13px var(--fb);cursor:pointer;
-  opacity:0;visibility:hidden;transform:translateY(10px);
-  transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s var(--ease),border-color .25s var(--ease)}
-.totop.on{opacity:1;visibility:visible;transform:none}
-.totop:hover{border-color:var(--gold)}
-.totop svg{width:15px;height:15px;flex:none}
-
 /* soft reveal on scroll: only applied by JS, so content stays visible without it */
 .rv{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
 .rv.rv-in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   .rv{opacity:1!important;transform:none!important;transition:none!important}
-  .totop{transition:none}
 }
-@media(max-width:640px){.totop{inset-inline-end:12px;bottom:12px;min-height:38px;padding:0 13px;font-size:12px}}

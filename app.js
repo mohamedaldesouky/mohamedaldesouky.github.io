@@ -206,28 +206,21 @@ rF(); initLang();
   document.addEventListener('click',function(e){ if(!host.contains(e.target)) close(); });
 })();
 
-/* reading progress + back to top */
+/* reading progress bar */
 (function(){
-  var bar=document.querySelector('#rprog i'), top=document.getElementById('totop'), queued=false;
+  var bar=document.querySelector('#rprog i'); if(!bar) return;
+  var queued=false;
   function y(){ return window.pageYOffset||document.documentElement.scrollTop||0; }
   function upd(){
     queued=false;
-    if(bar){
-      var h=document.documentElement.scrollHeight-window.innerHeight;
-      var p=h>0?Math.min(1,Math.max(0,y()/h)):0;
-      bar.style.width=(p*100).toFixed(2)+'%';
-    }
-    if(top){ if(y()>520){top.classList.add('on');} else {top.classList.remove('on');} }
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    var p=h>0?Math.min(1,Math.max(0,y()/h)):0;
+    bar.style.width=(p*100).toFixed(2)+'%';
   }
   function req(){ if(!queued){ queued=true; (window.requestAnimationFrame||function(f){setTimeout(f,16);})(upd); } }
   window.addEventListener('scroll',req,{passive:true});
   window.addEventListener('resize',req);
   upd();
-  if(top){
-    top.onclick=function(){
-      try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
-    };
-  }
 })();
 
 /* soft reveal for cards (JS only; anything that fails leaves content visible) */
