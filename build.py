@@ -344,7 +344,7 @@ open(os.path.join(BASE, "about.html"), "w", encoding="utf-8").write(
     page("about", "عني — أرشيف تحليلي", body, "about"))
 
 # ---------- submit page ----------
-FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSekRR2q-HbztQ6ym-F-m5VlXg6eKwcFTBmw1W_UwMQ-50373Q/viewform"
+FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSekRR2q-HbztQ6ym-F-m5VlXg6eKwcFTBmw1W_UwMQ-50373Q/viewform?hl=ar"
 submit_body = (
     '<section class="page-hero"><div class="wrap">\n'
     '  <h1>%s</h1>\n'
@@ -355,9 +355,6 @@ submit_body = (
     '    <p class="send-note">%s</p>\n'
     '    <a class="btn solid" href="%s" target="_blank" rel="noopener">%s</a>\n'
     '  </div>\n'
-    '  <div class="form-embed">\n'
-    '    <iframe src="%s?embedded=true" title="%s" loading="lazy"></iframe>\n'
-    '  </div>\n'
     '</div></section>\n'
     % (bi("أرسل عملك", "Send your work"),
        bi("باب مفتوح للمشاركة: لو عندك مقال أو بحث أو خبر عايز تنشره على الموقع، ابعتلي من هنا.",
@@ -366,8 +363,7 @@ submit_body = (
           "I read everything that arrives before publishing, and not everything gets published: I pick what fits the site's line and editing."),
        bi("النموذج محتاج حساب جوجل علشان رفع الملفات، وتكفي واحدة من الاتنين: ملف أو نص مكتوب.",
           "The form needs a Google account so files can be uploaded, and one of the two is enough: a file or pasted text."),
-       FORM_URL, bi("افتح نموذج الإرسال", "Open the submission form"),
-       FORM_URL, bi("نموذج إرسال الأعمال", "Work submission form")))
+       FORM_URL, bi("افتح نموذج الإرسال", "Open the submission form")))
 open(os.path.join(BASE, "submit.html"), "w", encoding="utf-8").write(
     page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit"))
 print("submit page written")
