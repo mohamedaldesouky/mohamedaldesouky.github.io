@@ -205,3 +205,64 @@ rF(); initLang();
   };
   document.addEventListener('click',function(e){ if(!host.contains(e.target)) close(); });
 })();
+
+/* reading progress + back to top */
+(function(){
+  var bar=document.querySelector('#rprog i'), top=document.getElementById('totop'), queued=false;
+  function y(){ return window.pageYOffset||document.documentElement.scrollTop||0; }
+  function upd(){
+    queued=false;
+    if(bar){
+      var h=document.documentElement.scrollHeight-window.innerHeight;
+      var p=h>0?Math.min(1,Math.max(0,y()/h)):0;
+      bar.style.width=(p*100).toFixed(2)+'%';
+    }
+    if(top){ if(y()>520){top.classList.add('on');} else {top.classList.remove('on');} }
+  }
+  function req(){ if(!queued){ queued=true; (window.requestAnimationFrame||function(f){setTimeout(f,16);})(upd); } }
+  window.addEventListener('scroll',req,{passive:true});
+  window.addEventListener('resize',req);
+  upd();
+  if(top){
+    top.onclick=function(){
+      try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+    };
+  }
+})();
+
+/* soft reveal for cards (JS only; anything that fails leaves content visible) */
+(function(){
+  try{
+    if(!('IntersectionObserver' in window)) return;
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var els=[].slice.call(document.querySelectorAll('.c,.feat,.send-card,.paper-cover,.cv-item,.toc'));
+    if(!els.length) return;
+    var io=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){
+        if(es[i].isIntersecting){ es[i].target.classList.add('rv-in'); io.unobserve(es[i].target); }
+      }
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.06});
+    var vh=window.innerHeight||800;
+    els.forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.top<vh*0.96) return;            /* already on screen: leave it alone */
+      el.classList.add('rv');
+      io.observe(el);
+    });
+    /* safety net: anything still hidden while on screen after a moment gets shown */
+    setTimeout(function(){
+      [].forEach.call(document.querySelectorAll('.rv'),function(el){
+        var r=el.getBoundingClientRect();
+        if(r.top<vh&&r.bottom>0) el.classList.add('rv-in');
+      });
+    },1500);
+    window.addEventListener('pageshow',function(){
+      [].forEach.call(document.querySelectorAll('.rv:not(.rv-in)'),function(el){
+        var r=el.getBoundingClientRect();
+        if(r.top<vh&&r.bottom>0) el.classList.add('rv-in');
+      });
+    });
+  }catch(e){
+    [].forEach.call(document.querySelectorAll('.rv'),function(el){ el.classList.remove('rv'); });
+  }
+})();

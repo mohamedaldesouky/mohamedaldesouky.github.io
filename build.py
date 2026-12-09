@@ -60,15 +60,23 @@ FOOTER = ('<footer><div class="wrap">\n'
                      for href, ar, en, ext, icon in SOCIAL),
              NAME))
 
-def page(slug, title, body, active):
+TO_TOP = ('<button class="totop" id="totop" type="button" aria-label="\u0627\u0637\u0644\u0639 \u0644\u0641\u0648\u0642">'
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
+          '<span data-l="ar">\u0627\u0637\u0644\u0639 \u0644\u0641\u0648\u0642</span>'
+          '<span data-l="en">Back to top</span></button>\n')
+
+def page(slug, title, body, active, reading=False):
+    prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<title>%s</title>\n'
             '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="style.css">\n'
-            '</head>\n<body>\n%s\n<main>\n%s</main>\n%s\n'
+            '</head>\n<body>\n%s%s\n<main>\n%s</main>\n%s%s'
             '<script id="searchIndex" type="application/json">%s</script>\n'
             '<script src="app.js"></script>\n</body>\n</html>\n'
-            % (title, header(active), body, FOOTER, json.dumps(SEARCH, ensure_ascii=False)))
+            % (title, prog, header(active), body, FOOTER, TO_TOP, json.dumps(SEARCH, ensure_ascii=False)))
 
 
 ARTICLES = json.load(open(os.path.join(BASE, "articles.json"), encoding="utf-8"))
@@ -425,7 +433,7 @@ paper_body = (cover_html + paper_cv +
               '<div class="wrap"><div class="cmt-slot"></div></div>\n'
               % (toc_html, "".join(render_paper_item(it) for it in pitems), share_row(c["title"])))
 open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
-    page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research"))
+    page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True))
 print("paper page written")
 
 
@@ -451,7 +459,7 @@ for idx, a in enumerate(ARTICLES):
                    share_row(a["t"][0])))
     out_fn = a.get("href") or "article.html"
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
-        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles"))
+        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles", True))
     print("article page written:", out_fn, len(prose), "chars")
 
 
