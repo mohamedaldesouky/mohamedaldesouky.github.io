@@ -36,9 +36,20 @@ a{color:var(--gold)}
   <h1>لوحة النشر</h1>
   <p class="sub">اكتب المقال هنا واضغط «انشر» — الموقع هيتحدّث لوحده بعد دقيقة تقريبًا.</p>
 
+  <div class="card steps" id="steps">
+    <strong style="color:var(--gold2)">خطوات التوكن (مرة واحدة بس)</strong>
+    <ol>
+      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+      <li>Token name: <code>panel-publisher</code> — Expiration: 1 year.</li>
+      <li>Repository access: اختار <b>Only select repositories</b> ← مستودع الموقع (<code>analytical-archive</code>).</li>
+      <li>Permissions → Repository permissions → <b>Contents</b> → اختار <b>Read and write</b>.</li>
+      <li>اضغط Generate token وانسخه والصقه فوق.</li>
+    </ol>
+  </div>
+
   <div class="card" id="setup">
     <strong style="color:var(--gold2)">إعداد أول مرة</strong>
-    <div class="hint">الصق توكن GitHub هنا مرة واحدة، وهيفضل محفوظ في المتصفح ده بس (مش بيتبعت لأي مكان غير GitHub).</div>
+    <div class="hint">الصق توكن GitHub هنا مرة واحدة، وهيفضل محفوظ في المتصفح ده بس (مش بيتبعت لأي مكان غير GitHub). لو لسه معندكش توكن، اتبع الخطوات اللي فوق 👆</div>
     <label for="token">توكن GitHub</label>
     <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
     <label for="repo">اسم المستودع</label>
@@ -77,17 +88,6 @@ a{color:var(--gold)}
 
     <button type="button" id="publishBtn">انشر المقال</button>
     <div class="msg" id="msg"></div>
-  </div>
-
-  <div class="card steps">
-    <strong style="color:var(--gold2)">خطوات التوكن (مرة واحدة بس)</strong>
-    <ol>
-      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
-      <li>Token name: <code>panel-publisher</code> — Expiration: 1 year.</li>
-      <li>Repository access: Only select repositories → اختار مستودع الموقع.</li>
-      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
-      <li>اضغط Generate token وانسخه والصقه فوق.</li>
-    </ol>
   </div>
 </div>
 <script src="panel.js"></script>
