@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import re, os, json, datetime
+import re, os, json, datetime, math
 BASE = os.path.dirname(os.path.abspath(__file__))
 BUILD_DATE = datetime.date.today().isoformat()
 
@@ -107,6 +107,53 @@ open(os.path.join(BASE, "search-index.json"), "w", encoding="utf-8").write(
     json.dumps(SEARCH, ensure_ascii=False))
 
 AUTHOR_DEFAULT = ["محمد سعد الدسوقي", "Mohamed Saad Eldesouky"]
+
+# ---------- reading time ----------
+# words per minute used for the estimate (adult Arabic prose, silent reading)
+WPM = 200
+_ORND = "٠١٢٣٤٥٦٧٨٩"
+
+def ardigits(n):
+    return "".join(_ORND[int(ch)] for ch in str(n))
+
+def word_count(parts):
+    txt = re.sub(r"<[^>]+>", " ", " ".join(p or "" for p in parts))
+    return len([w for w in re.split(r"\s+", txt.strip()) if w])
+
+def reading_label(parts):
+    """Arabic reading-time label computed from the text of the piece itself."""
+    words = word_count(parts)
+    n = max(1, int(math.ceil(words / float(WPM))))
+    if n == 1:
+        ar = "دقيقة واحدة للقراءة"
+    elif n == 2:
+        ar = "دقيقتان للقراءة"
+    elif n <= 10:
+        ar = "%s دقائق قراءة" % ardigits(n)
+    else:
+        ar = "%s دقيقة قراءة" % ardigits(n)
+    en = "%d min read" % n
+    return words, n, ar, en
+
+# ---------- ornamental gold divider between sections ----------
+_orn_n = [0]
+def ornament():
+    _orn_n[0] += 1
+    gid = "orn%d" % _orn_n[0]
+    return ('    <div class="orn" aria-hidden="true"><svg viewBox="0 0 320 18" preserveAspectRatio="xMidYMid meet">'
+            '<defs><linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0">'
+            '<stop offset="0" stop-color="#c9a24b" stop-opacity="0"/>'
+            '<stop offset=".3" stop-color="#c9a24b" stop-opacity=".55"/>'
+            '<stop offset=".5" stop-color="#f2dfae"/>'
+            '<stop offset=".7" stop-color="#c9a24b" stop-opacity=".55"/>'
+            '<stop offset="1" stop-color="#c9a24b" stop-opacity="0"/></linearGradient></defs>'
+            '<path d="M2 9h124" stroke="url(#%s)" stroke-width="1.2" stroke-linecap="round"/>'
+            '<path d="M194 9h124" stroke="url(#%s)" stroke-width="1.2" stroke-linecap="round"/>'
+            '<circle cx="134" cy="9" r="1.8" fill="#c9a24b" fill-opacity=".85"/>'
+            '<circle cx="186" cy="9" r="1.8" fill="#c9a24b" fill-opacity=".85"/>'
+            '<path d="M160 2.2 167 9l-7 6.8L153 9z" fill="#c9a24b"/>'
+            '<path d="M160 5.6 163.4 9l-3.4 3.4L156.6 9z" fill="#08101f"/>'
+            '</svg></div>\n' % (gid, gid, gid))
 
 def author_bi(item, role_ar, role_en):
     au = item.get("author", AUTHOR_DEFAULT)
@@ -369,27 +416,29 @@ print("submit page written")
 # ---------- research paper page ----------
 paper = PAPER
 c = paper["cover"]
+_pw, _pm, paper_rt_ar, paper_rt_en = reading_label([it.get("x", "") for it in PAPER["body"]])
+print("paper reading time:", _pw, "words ->", _pm, "min")
 students = "".join('        <tr><td>%s</td><td>%s</td></tr>\n' % (n, seat) for n, seat in c["students"])
 cover_html = ('<section class="paper-cover"><div class="wrap">\n'
               '  <div class="uni">%s</div>\n'
               '  <div class="dept">%s</div>\n'
               '  <div class="kicker">%s</div>\n'
               '  <h1>%s</h1>\n'
-              '  <div class="byline"><span class="av">%s</span><span>%s</span></div>\n'
+              '  <div class="byline"><span class="av">%s</span><span>%s</span><span class="sep"></span><span class="rt">%s</span></div>\n'
               '  <div class="sup"><b>تحت إشراف</b>%s</div>\n'
               '  <div class="lbl">%s</div>\n'
               '  <table><thead><tr><th>الاسم</th><th>رقم الجلوس</th></tr></thead><tbody>\n%s  </tbody></table>\n'
               '</div></section>\n\n'
               % (c["faculty"], c["dept"], c["kicker"], c["title"],
                  c.get("author", AUTHOR_DEFAULT)[0][:1].upper(),
-                 author_bi(c, "الباحث", "Researcher"),
+                 author_bi(c, "الباحث", "Researcher"), bi(paper_rt_ar, paper_rt_en),
                  "<br />".join(c["supervisors"]), c["students_label"], students))
 
 def render_paper_item(it):
     if it["t"] == "h2":
         if it.get("sid"):
-            return '    <h2 id="%s">%s</h2>\n' % (it["sid"], it["x"])
-        return '    <h2>%s</h2>\n' % it["x"]
+            return '    <h2 id="%s">%s</h2>\n%s' % (it["sid"], it["x"], ornament())
+        return '    <h2>%s</h2>\n%s' % (it["x"], ornament())
     if it["t"] == "h3":
         return '    <h3>%s</h3>\n' % it["x"]
     if it["t"] == "lead":
@@ -434,21 +483,25 @@ print("paper page written")
 for idx, a in enumerate(ARTICLES):
     if a.get("items"):
         prose = "".join(render_paper_item(it) for it in a["items"])
+        _aw, _am, art_rt_ar, art_rt_en = reading_label([it.get("x", "") for it in a["items"]])
     else:
         prose = "".join("    <p>%s</p>\n" % p for p in a["body"])
+        _aw, _am, art_rt_ar, art_rt_en = reading_label(a["body"])
+    print("article reading time:", a.get("href") or "article.html", _aw, "words ->", _am, "min")
     cv_html = ('<div class="wrap"><figure class="art-cover"><img src="%s" alt="%s" /></figure></div>\n\n'
                % (a["cover"], a["t"][0])) if a.get("cover") else ""
     art_body = ('<section class="art-hero"><div class="wrap">\n'
                 '  <div class="meta"><span class="cat">%s</span><span>%s</span></div>\n'
                 '  <h1>%s</h1>\n'
-                '  <div class="byline"><span class="av">%s</span><span>%s</span></div>\n</div></section>\n\n'
+                '  <div class="byline"><span class="av">%s</span><span>%s</span><span class="sep"></span><span class="rt">%s</span></div>\n</div></section>\n\n'
                 '%s'
                 '<div class="wrap">\n  <article class="prose">\n%s  </article>\n</div>\n\n'
                 '<div class="wrap">%s</div>\n\n'
                 '<div class="wrap"><div class="cmt-slot"></div></div>\n'
                 % (bi(*a["cat"]), bi(*a["date"]),
                    bi(*a["t"]), a.get("author", AUTHOR_DEFAULT)[0][:1].upper(),
-                   author_bi(a, "الكاتب والباحث", "Author and researcher"), cv_html, prose,
+                   author_bi(a, "الكاتب والباحث", "Author and researcher"), bi(art_rt_ar, art_rt_en),
+                   cv_html, prose,
                    share_row(a["t"][0])))
     out_fn = a.get("href") or "article.html"
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
