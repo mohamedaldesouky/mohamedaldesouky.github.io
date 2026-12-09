@@ -274,7 +274,6 @@ footer a{color:var(--gold2)}
 .prose h2{margin:56px 0 18px;padding-bottom:0}
 .orn{max-width:340px;margin:16px 0 26px;line-height:0}
 .orn svg{display:block;width:100%;height:auto}
-.byline .rt{color:var(--gold2);font-weight:600}
 @media(max-width:640px){.orn{max-width:100%;margin:14px 0 22px}}
 .prose.paper h2{font-size:clamp(22px,3vw,29px);color:var(--gold2);margin:56px 0 16px;padding-bottom:0;border-bottom:0}
 .prose.paper h3{font-size:20px;margin:34px 0 10px}
