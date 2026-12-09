@@ -352,7 +352,6 @@ submit_body = (
     '<section class="sec"><div class="wrap">\n'
     '  <div class="send-card">\n'
     '    <p>%s</p>\n'
-    '    <p class="send-note">%s</p>\n'
     '    <a class="btn solid" href="%s" target="_blank" rel="noopener">%s</a>\n'
     '  </div>\n'
     '</div></section>\n'
@@ -361,8 +360,6 @@ submit_body = (
           "An open door: if you have an article, a study or a news piece you would like published here, send it from this page."),
        bi("كل اللي بيوصل بيتقرأ بنفسي قبل النشر، ومش كل عمل بيتنشر: بختار اللي يناسب خط الموقع وطريقة تحريره.",
           "I read everything that arrives before publishing, and not everything gets published: I pick what fits the site's line and editing."),
-       bi("النموذج محتاج حساب جوجل علشان رفع الملفات، وتكفي واحدة من الاتنين: ملف أو نص مكتوب.",
-          "The form needs a Google account so files can be uploaded, and one of the two is enough: a file or pasted text."),
        FORM_URL, bi("افتح نموذج الإرسال", "Open the submission form")))
 open(os.path.join(BASE, "submit.html"), "w", encoding="utf-8").write(
     page("submit", "أرسل عملك — أرشيف تحليلي", submit_body, "submit"))
