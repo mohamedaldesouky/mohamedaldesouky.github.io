@@ -280,7 +280,7 @@ footer a{color:var(--gold2)}
 .prose .fn{font-size:14.5px;line-height:1.9;color:rgba(255,255,255,.62);border-inline-start:2px solid rgba(201,162,75,.4);padding-inline-start:14px;margin:12px 0}
 
 /* comments (GraphComment) */
-.cmt-wrap{max-width:780px;margin:8px auto 72px}
+.cmt-wrap{max-width:780px;margin:28px auto 72px;padding:0}
 .cmt-h{font-size:23px;color:var(--gold2);margin-bottom:16px}
 #graphcomment{min-height:341px}
 @media (min-width:501px){#graphcomment{min-height:304px}}
