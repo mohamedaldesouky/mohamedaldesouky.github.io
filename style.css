@@ -280,7 +280,7 @@ footer a{color:var(--gold2)}
 .prose .fn{font-size:14.5px;line-height:1.9;color:rgba(255,255,255,.62);border-inline-start:2px solid rgba(201,162,75,.4);padding-inline-start:14px;margin:12px 0}
 
 /* comments (GraphComment) */
-.cmt-wrap{max-width:780px;margin:28px auto 72px;padding:0}
+.cmt-wrap{max-width:780px;margin:22px auto 72px;padding:0}
 .cmt-h{font-size:23px;color:var(--gold2);margin-bottom:16px}
 #graphcomment{min-height:341px}
 @media (min-width:501px){#graphcomment{min-height:304px}}
@@ -338,7 +338,7 @@ footer a{color:var(--gold2)}
 @keyframes coverIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
 .art-cover img{animation:coverIn .55s var(--ease) both}
 @media(prefers-reduced-motion:reduce){.art-cover img{animation:none;opacity:1;transform:none}}
-.share-row{display:flex;align-items:center;gap:10px;max-width:780px;margin:36px auto 0;padding-top:26px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.share-row{display:flex;align-items:center;gap:10px;max-width:780px;margin:22px auto 0;padding-top:18px;border-top:1px solid var(--line-2);flex-wrap:wrap}
 .share-lbl{color:var(--gold);font-weight:700;font-size:14px;margin-inline-end:6px;letter-spacing:.02em}
 .sh{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(201,162,75,.42);background:rgba(201,162,75,.06);color:var(--gold2);transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease);cursor:pointer;padding:0;text-decoration:none}
 .sh:hover{background:rgba(201,162,75,.16);border-color:var(--gold);color:#fff}
@@ -377,6 +377,7 @@ footer a{color:var(--gold2)}
 @media(max-width:640px){.sbox .spanel{width:min(520px,calc(100vw - 24px))}}
 
 /* submission page */
+.send-sec{padding:28px 0 64px}
 .send-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);max-width:860px}
 .send-card p{color:var(--mu);margin-bottom:10px}
 .send-card .send-note{font-size:15px;color:rgba(255,255,255,.62)}

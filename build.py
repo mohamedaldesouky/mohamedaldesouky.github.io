@@ -454,7 +454,7 @@ submit_body = (
     '<section class="page-hero"><div class="wrap">\n'
     '  <h1>%s</h1>\n'
     '  <p class="in">%s</p>\n</div></section>\n\n'
-    '<section class="sec"><div class="wrap">\n'
+    '<section class="sec send-sec"><div class="wrap">\n'
     '  <div class="send-card">\n'
     '    <p>%s</p>\n'
     '    <a class="btn solid" href="%s" target="_blank" rel="noopener">%s</a>\n'
