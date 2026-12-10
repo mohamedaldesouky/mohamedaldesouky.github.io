@@ -190,10 +190,29 @@ def author_bi(item, role_ar, role_en):
     r = item.get("author_role", [role_ar, role_en])
     return bi(r[0] + ": " + au[0], r[1] + ": " + au[1])
 
-def inline_cmt(title_ar):
-    return ('        <div class="cmt-inline" data-title="%s">'
-            '<textarea rows="2" placeholder="اكتب تعليق"></textarea>'
-            '<button type="button" class="btn sm">أرسل التعليق</button></div>\n' % title_ar)
+GC_SHORTNAME = "analytical-archive"
+
+def gc_comments(uid):
+    """GraphComment thread for one page; uid keeps a separate thread per page."""
+    return ('      <section class="cmt-wrap" id="comments" aria-label="التعليقات">\n'
+            '        <h2 class="cmt-h">التعليقات</h2>\n'
+            '        <div id="graphcomment"></div>\n'
+            '      </section>\n'
+            '      <script type="text/javascript">\n'
+            '        var __semio__params = {\n'
+            '          graphcommentId: "%s",\n'
+            '          behaviour: {\n'
+            '            uid: "%s"\n'
+            '          }\n'
+            '        };\n'
+            '        function __semio__onload() { __semio__gc_graphlogin(__semio__params) }\n'
+            '        (function() {\n'
+            '          var gc = document.createElement("script"); gc.type = "text/javascript"; gc.async = true;\n'
+            '          gc.onload = __semio__onload; gc.defer = true;\n'
+            '          gc.src = "https://integration.graphcomment.com/gc_graphlogin.js?" + Date.now();\n'
+            '          (document.getElementsByTagName("head")[0] || document.getElementsByTagName("body")[0]).appendChild(gc);\n'
+            '        })();\n'
+            '      </script>\n' % (GC_SHORTNAME, uid))
 
 def cover_img(item, cls="c-img"):
     cv = item.get("cover")
@@ -226,7 +245,7 @@ def art_card(a, with_cmt=True):
             '      </article>\n'
             % (cover_img(a), bi(*a["cat"]), bi(*a["date"]), author_bi(a, "الكاتب والباحث", "Author and researcher"),
                bi(*a["t"]), bi(*a["s"]), a.get("href", "article.html"), bi("اقرأ المقال", "Read article"),
-               share_mini(a), inline_cmt(a["t"][0]) if with_cmt else ""))
+               share_mini(a), ""))
 
 def research_card(r):
     return ('      <article class="c pp">\n'
@@ -244,7 +263,7 @@ def research_card(r):
                bi(r["pages"][0] + " صفحة", r["pages"][1] + " pages"),
                bi(r["refs"][0] + " مرجعًا", r["refs"][1] + " references"),
                bi(*r["t"]), bi(*r["s"]), r.get("href", "article.html"),
-               bi("اقرأ البحث", "Read the paper"), share_mini(r), inline_cmt(r["t"][0])))
+               bi("اقرأ البحث", "Read the paper"), share_mini(r), ""))
 
 def more_row(href, ar, en):
     return ('    <div class="more-row"><a class="btn ghost" href="%s">%s</a></div>\n' % (href, bi(ar, en)))
@@ -533,8 +552,9 @@ paper_body = (cover_html + paper_cv +
               '<section class="sec"><div class="wrap"><div class="paper-layout">\n%s'
               '  <article class="prose paper">\n%s  </article>\n</div></div></section>\n'
               '<div class="wrap">%s</div>\n\n'
-              '<div class="wrap"><div class="cmt-slot"></div></div>\n'
-              % (toc_html, "".join(render_paper_item(it) for it in pitems), share_row(c["title"])))
+              '<div class="wrap">\n%s</div>\n'
+              % (toc_html, "".join(render_paper_item(it) for it in pitems), share_row(c["title"]),
+                 gc_comments("/paper.html")))
 open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
     page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True,
          desc=RESEARCH[0]["s"][0], image=paper.get("cover_img"), ogtype="article",
@@ -550,6 +570,7 @@ for idx, a in enumerate(ARTICLES):
         prose = "".join("    <p>%s</p>\n" % p for p in a["body"])
     cv_html = ('<div class="wrap"><figure class="art-cover"><img src="%s" alt="%s" /></figure></div>\n\n'
                % (a["cover"], a["t"][0])) if a.get("cover") else ""
+    out_fn = a.get("href") or "article.html"
     art_body = ('<section class="art-hero"><div class="wrap">\n'
                 '  <div class="meta"><span class="cat">%s</span><span>%s</span></div>\n'
                 '  <h1>%s</h1>\n'
@@ -557,12 +578,12 @@ for idx, a in enumerate(ARTICLES):
                 '%s'
                 '<div class="wrap">\n  <article class="prose">\n%s  </article>\n</div>\n\n'
                 '<div class="wrap">%s</div>\n\n'
-                '<div class="wrap"><div class="cmt-slot"></div></div>\n'
+                '<div class="wrap">\n%s</div>\n'
                 % (bi(*a["cat"]), bi(*a["date"]),
                    bi(*a["t"]), a.get("author", AUTHOR_DEFAULT)[0][:1].upper(),
                    author_bi(a, "الكاتب والباحث", "Author and researcher"),
                    cv_html, prose,
-                   share_row(a["t"][0])))
+                   share_row(a["t"][0]), gc_comments("/" + out_fn)))
     out_fn = a.get("href") or "article.html"
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
         page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles", True,

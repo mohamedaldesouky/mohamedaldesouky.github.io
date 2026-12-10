@@ -40,27 +40,6 @@ function initLang(){
 
 rF(); initLang();
 
-/* comments: send by email to the site owner */
-(function(){
-  var slot=document.querySelector('.cmt-slot'); if(!slot) return;
-  var to='mohamedaldesouky99@gmail.com';
-  var ar=document.documentElement.lang!=='en';
-  slot.innerHTML='<section class="cmt">'
-    +'<h2>'+(ar?'شارك بتعليق':'Leave a comment')+'</h2>'
-    +'<p class="cmt-note">'+(ar?'اكتب تعليقك هنا، وهيتبعت على بريد الموقع للمراجعة قبل النشر.':'Write your comment here. It is sent to the site email for review before publishing.')+'</p>'
-    +'<textarea rows="5" placeholder="'+(ar?'اكتب تعليقك…':'Write your comment…')+'"></textarea>'
-    +'<div class="cmt-actions"><button type="button" class="btn solid">'+(ar?'أرسل التعليق':'Send comment')+'</button><span class="cmt-msg"></span></div>'
-    +'</section>';
-  var ta=slot.querySelector('textarea'), btn=slot.querySelector('button'), msg=slot.querySelector('.cmt-msg');
-  btn.onclick=function(){
-    var v=(ta.value||'').trim();
-    if(v.length<2){ msg.textContent=ar?'اكتب تعليقك الأول.':'Write your comment first.'; return; }
-    var subj='تعليق على: '+document.title.replace(' — أرشيف تحليلي','');
-    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(v);
-    msg.textContent=ar?'هنفتح تطبيق البريد عشان تبعت التعليق.':'Opening your mail app to send the comment.';
-  };
-})();
-
 /* share buttons: whatsapp / facebook / copy link */
 (function(){
   var rows=document.querySelectorAll('.share-row'); if(!rows.length) return;

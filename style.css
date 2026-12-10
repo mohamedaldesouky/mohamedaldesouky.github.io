@@ -279,22 +279,12 @@ footer a{color:var(--gold2)}
 .prose.paper h3{font-size:20px;margin:34px 0 10px}
 .prose .fn{font-size:14.5px;line-height:1.9;color:rgba(255,255,255,.62);border-inline-start:2px solid rgba(201,162,75,.4);padding-inline-start:14px;margin:12px 0}
 
-/* comments */
-.cmt-slot{margin:8px auto 72px}
-.cmt{max-width:780px;margin-inline:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
-.cmt h2{font-size:23px;margin-bottom:8px}
-.cmt-note{color:var(--mu);font-size:14.5px;line-height:1.8;margin-bottom:18px}
-.cmt textarea{width:100%;min-height:130px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;color:#fff;font:400 16px/1.85 var(--fb);padding:16px;resize:vertical;transition:border-color .2s var(--ease)}
-.cmt textarea:focus{border-color:rgba(201,162,75,.55);outline:none;box-shadow:0 0 0 3px rgba(201,162,75,.12)}
-.cmt textarea::placeholder{color:rgba(255,255,255,.45)}
-.cmt-actions{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
-.cmt-msg{color:var(--gold2);font-size:14px}
-.cmt-inline{margin-top:18px;padding-top:18px;border-top:1px solid var(--line-2);display:grid;gap:10px}
-.cmt-inline textarea{width:100%;min-height:76px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;color:#fff;font:400 15px/1.8 var(--fb);padding:12px 14px;resize:vertical}
-.cmt-inline textarea:focus{border-color:rgba(201,162,75,.55);outline:none;box-shadow:0 0 0 3px rgba(201,162,75,.12)}
-.cmt-inline textarea::placeholder{color:rgba(255,255,255,.45)}
-.cmt-inline .btn{justify-self:start}
-.cmt-inline .msg{color:var(--gold2);font-size:13.5px;min-height:1px}
+/* comments (GraphComment) */
+.cmt-wrap{max-width:780px;margin:8px auto 72px}
+.cmt-h{font-size:23px;color:var(--gold2);margin-bottom:16px}
+#graphcomment{min-height:341px}
+@media (min-width:501px){#graphcomment{min-height:304px}}
+@media (min-width:600px){#graphcomment{min-height:286px}}
 
 /* modern layout refinements */
 .g2:has(> :only-child){grid-template-columns:1fr}
