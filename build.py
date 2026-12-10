@@ -68,7 +68,7 @@ FOOTER = ('<footer><div class="wrap">\n'
                      for href, ar, en, ext, icon in SOCIAL),
              NAME))
 
-SITE_DESC = "مقالات وأبحاث في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي."
+SITE_DESC = "مقالات وأبحاث في السياسة والقانون، بقلم محمد سعد الدسوقي."
 
 # WebSite structured data for the home page (Google site names).
 # Google asks for this on the home page only: "you only need to add this markup
@@ -314,7 +314,7 @@ home_body += ('<section id="research-latest">\n  <div class="wrap">\n    <h2>%s<
 
 open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(
     page("index", "أرشيف تحليلي — تحليلات وأبحاث في السياسة والقانون", home_body, "home",
-         desc="أرشيف تحليلي: مقالات وأبحاث ودراسات في السياسة والاقتصاد والقانون الدولي، بقلم محمد سعد الدسوقي.",
+         desc="أرشيف تحليلي: مقالات وأبحاث ودراسات في السياسة والقانون، بقلم محمد سعد الدسوقي.",
          extra_head=SITE_JSONLD_HTML))
 
 # ---------- articles page ----------
@@ -325,7 +325,7 @@ body = ('<section class="page-hero"><div class="wrap">\n'
            "".join(art_card(a) for a in ARTICLES)))
 open(os.path.join(BASE, "articles.html"), "w", encoding="utf-8").write(
     page("articles", "الأخبار والمقالات — أرشيف تحليلي", body, "articles",
-         desc="كل المقالات والأخبار المنشورة على أرشيف تحليلي: السياسة، والاقتصاد، والأمن، والقانون الدولي."))
+         desc="كل المقالات والأخبار المنشورة على أرشيف تحليلي في السياسة والقانون والأمن."))
 
 # ---------- research page ----------
 body = ('<section class="page-hero"><div class="wrap">\n'
@@ -335,7 +335,7 @@ body = ('<section class="page-hero"><div class="wrap">\n'
            "".join(research_card(r) for r in RESEARCH)))
 open(os.path.join(BASE, "research.html"), "w", encoding="utf-8").write(
     page("research", "أبحاث ودراسات — أرشيف تحليلي", body, "research",
-         desc="الأبحاث والدراسات المنشورة على أرشيف تحليلي، ومنها الأوراق الأكاديمية في القانون الدولي."))
+         desc="الأبحاث والدراسات المنشورة على أرشيف تحليلي، ومنها الأوراق الأكاديمية."))
 
 # ---------- about page (CV) ----------
 def cv_item(date, role, org, extra=()):

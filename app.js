@@ -1,32 +1,6 @@
-/* التصميم: تبديل اللغة + أحدث مقال + فلترة المقالات */
-var FEAT=[
-  {cat:{ar:'السياسة الدولية',en:'International politics'},d:{ar:'4 ديسمبر 2026',en:'4 Dec 2026'},
-   t:{ar:'الأمن السيبراني في العالم العربي: فجوة القدرات ورهان السيادة الرقمية',en:'Cybersecurity in the Arab World: The Capability Gap and the Digital Sovereignty Bet'},
-   s:{ar:'لم يبقَ الفضاء الرقمي مجالًا تقنيًا فحسب، بل أصبح ساحة نفوذ. قراءة في حجم الفجوة بين الدول العربية والقوى الكبرى، وما يعنيه ذلك لسيادتها.',en:'The digital space is no longer merely technical; it has become an arena of influence. A reading of the gap between Arab states and major powers, and what it means for their sovereignty.'}},
-  {cat:{ar:'القانون الدولي',en:'International law'},d:{ar:'27 نوفمبر 2026',en:'27 Nov 2026'},
-   t:{ar:'الدول غير الساحلية وحق الوصول إلى البحر: قراءة في اتفاقية 1982',en:'Landlocked States and the Right of Access to the Sea: Reading the 1982 Convention'},
-   s:{ar:'نحو أربعين دولة بلا سواحل، وحقٌّ نصّت عليه الاتفاقية ولم يكتمل تنفيذه. ما الذي يمنحه القانون، وما الذي تعطّله الجغرافيا والاتفاقات الثنائية؟',en:'Some forty states without a coastline, and a right the Convention set out but never fully delivered. What the law grants, and what geography and bilateral deals hold back.'}},
-  {cat:{ar:'الشأن العربي',en:'Arab affairs'},d:{ar:'15 نوفمبر 2026',en:'15 Nov 2026'},
-   t:{ar:'محاكاة الدبلوماسية كأداة لتعليم السياسة الخارجية',en:'Diplomatic Simulation as a Tool for Teaching Foreign Policy'},
-   s:{ar:'ماذا يتعلم الطالب حين يمثّل دولة ليست دولته؟ عن نماذج المحاكاة، والفرق بين معرفة السياسة وممارستها.',en:'What does a student learn when representing a state that is not their own? On simulation models, and the difference between knowing politics and practising it.'}}
-];
-var T={latest:{ar:'أحدث مقال',en:'Latest article'},read:{ar:'اقرأ المقال',en:'Read article'}};
-var si=0;
+/* التصميم: تبديل اللغة + الأدوات المشتركة */
+var T={latest:{ar:'أحدث مقال',en:'Latest article'}};
 function $(s){return document.querySelector(s)}
-function bi(o){return '<span data-l="ar">'+o.ar+'</span><span data-l="en">'+o.en+'</span>'}
-
-function rF(){
-  var box=$('#feat'); if(!box)return;
-  var a=FEAT[si];
-  box.innerHTML='<div class="feat-main">'
-    +'<div class="meta"><span class="cat">'+bi(T.latest)+'</span><span>'+bi(a.cat)+'</span><span>'+bi(a.d)+'</span></div>'
-    +'<h3>'+bi(a.t)+'</h3><p>'+bi(a.s)+'</p></div>'
-    +'<div class="feat-side">'
-    +'<a class="btn solid sm" href="article.html">'+bi(T.read)+'</a>'
-    +'<div class="dots">'+FEAT.map(function(_,i){return '<button type="button" aria-label="'+(i+1)+'" aria-current="'+(i===si)+'" data-s="'+i+'"></button>'}).join('')+'</div>'
-    +'</div>';
-  box.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){si=+b.dataset.s;rF()}});
-}
 
 function initLang(){
   var b=$('#langBtn'); if(!b)return;
@@ -38,7 +12,7 @@ function initLang(){
   };
 }
 
-rF(); initLang();
+initLang();
 
 /* share buttons: whatsapp / facebook / copy link */
 (function(){
