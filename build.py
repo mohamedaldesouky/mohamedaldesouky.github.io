@@ -96,7 +96,7 @@ SITE_JSONLD_HTML = '<script type="application/ld+json">\n%s\n</script>\n' % SITE
 DEFAULT_IMG = "covers/cover-brand.jpg"
 # Bump this when a cover image changes: social platforms cache preview cards by URL,
 # so a new query string makes them fetch the new picture instead of the cached one.
-COVER_VER = "3"
+COVER_VER = "4"
 
 def short_desc(txt, n=200):
     txt = re.sub(r"\s+", " ", (txt or "")).strip()
@@ -575,6 +575,9 @@ paper_body = (cover_html + paper_cv +
 open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
     page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True,
          desc=RESEARCH[0]["s"][0], image=paper.get("cover_img"), ogtype="article",
+         og_title="قانون البحار: النشأة والتطور والأبعاد القانونية والاقتصادية",
+         og_desc="ورقة جماعية مقدَّمة لجامعة الإسكندرية: النشأة العرفية، والتدوين، والنطاقات البحرية، والاقتصاد الأزرق، ووضع الدول الحبيسة.",
+         og_image="covers/cover-sea-preview.jpg",
          url=SITE_URL + "/paper.html"))
 print("paper page written")
 
