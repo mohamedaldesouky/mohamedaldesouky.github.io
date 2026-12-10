@@ -106,12 +106,14 @@ def short_desc(txt, n=200):
     return cut.rstrip("،,. ") + "…"
 
 def page(slug, title, body, active, reading=False, desc=None, image=None,
-         ogtype="website", url=None, extra_head="", og_title=None):
+         ogtype="website", url=None, extra_head="", og_title=None, og_desc=None,
+         og_image=None):
     prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
     abs_url = url or (SITE_URL + "/" if slug == "index" else SITE_URL + "/" + slug + ".html")
-    abs_img = SITE_URL + "/" + (image or DEFAULT_IMG) + "?v=" + COVER_VER
+    abs_img = SITE_URL + "/" + (og_image or image or DEFAULT_IMG) + "?v=" + COVER_VER
     og_title = og_title or title.replace(" — أرشيف تحليلي", "")
     d = short_desc(desc or SITE_DESC)
+    od = og_desc or d
     e = lambda v: html.escape(v, quote=True)
     meta = ('<meta name="description" content="%s">\n'
             '<meta property="og:type" content="%s">\n'
@@ -127,8 +129,8 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
             '<meta name="twitter:description" content="%s">\n'
             '<meta name="twitter:image" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
-            % (e(d), e(ogtype), e("أرشيف تحليلي"), e(og_title), e(d), e(abs_url),
-               e(abs_img), e(og_title), e(og_title), e(d), e(abs_img), e(abs_url)))
+            % (e(d), e(ogtype), e("أرشيف تحليلي"), e(og_title), e(od), e(abs_url),
+               e(abs_img), e(og_title), e(og_title), e(od), e(abs_img), e(abs_url)))
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             + GA_SNIPPET +
@@ -303,8 +305,8 @@ HERO = '''<section class="hero solo">
        bi("ننشر تحليلات ودراسات موثّقة في السياسة، بمنطق البحث لا بالانطباع.",
           "We publish documented analysis and studies in politics, built on research rather than impression."),
        bi("أحدث الأخبار والمقالات", "Latest news and articles"),
-       bi("موقع شخصي لمحمد سعد الدسوقي، طالب العلوم السياسية بجامعة الإسكندرية: أنشر فيه تحليلات ومقالات وأبحاثًا في السياسة والاقتصاد.",
-          "A personal site by Mohamed Saad Eldesouky, political science student at Alexandria University: analysis, articles and research on politics and economy."),
+       bi("موقع شخصي لمحمد سعد الدسوقي، طالب العلوم السياسية بجامعة الإسكندرية: أنشر فيه تحليلات ومقالات وأبحاثًا في السياسة والاقتصاد والقانون الدولي.",
+          "A personal site by Mohamed Saad Eldesouky, political science student at Alexandria University: analysis, articles and research on politics, economy and international law."),
        badge_svg("lgHero"))
 
 home_body = HERO
@@ -571,6 +573,8 @@ open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
     page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True,
          desc=RESEARCH[0]["s"][0], image=paper.get("cover_img"), ogtype="article",
          og_title="قانون البحار: النشأة والتطور والأبعاد القانونية والاقتصادية",
+         og_desc="ورقة جماعية مقدَّمة لجامعة الإسكندرية: النشأة العرفية، والتدوين، والنطاقات البحرية، والاقتصاد الأزرق، ووضع الدول الحبيسة.",
+         og_image="covers/cover-sea-preview.jpg",
          url=SITE_URL + "/paper.html"))
 print("paper page written")
 
