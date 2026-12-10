@@ -96,7 +96,7 @@ SITE_JSONLD_HTML = '<script type="application/ld+json">\n%s\n</script>\n' % SITE
 DEFAULT_IMG = "covers/cover-brand.jpg"
 # Bump this when a cover image changes: social platforms cache preview cards by URL,
 # so a new query string makes them fetch the new picture instead of the cached one.
-COVER_VER = "2"
+COVER_VER = "3"
 
 def short_desc(txt, n=200):
     txt = re.sub(r"\s+", " ", (txt or "")).strip()
@@ -106,11 +106,11 @@ def short_desc(txt, n=200):
     return cut.rstrip("،,. ") + "…"
 
 def page(slug, title, body, active, reading=False, desc=None, image=None,
-         ogtype="website", url=None, extra_head=""):
+         ogtype="website", url=None, extra_head="", og_title=None):
     prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
     abs_url = url or (SITE_URL + "/" if slug == "index" else SITE_URL + "/" + slug + ".html")
     abs_img = SITE_URL + "/" + (image or DEFAULT_IMG) + "?v=" + COVER_VER
-    og_title = title.replace(" — أرشيف تحليلي", "")
+    og_title = og_title or title.replace(" — أرشيف تحليلي", "")
     d = short_desc(desc or SITE_DESC)
     e = lambda v: html.escape(v, quote=True)
     meta = ('<meta name="description" content="%s">\n'
@@ -303,8 +303,8 @@ HERO = '''<section class="hero solo">
        bi("ننشر تحليلات ودراسات موثّقة في السياسة، بمنطق البحث لا بالانطباع.",
           "We publish documented analysis and studies in politics, built on research rather than impression."),
        bi("أحدث الأخبار والمقالات", "Latest news and articles"),
-       bi("موقع شخصي لمحمد سعد الدسوقي، طالب العلوم السياسية بجامعة الإسكندرية: أنشر فيه تحليلات ومقالات وأبحاثًا في السياسة والاقتصاد والقانون الدولي.",
-          "A personal site by Mohamed Saad Eldesouky, political science student at Alexandria University: analysis, articles and research on politics, economy and international law."),
+       bi("موقع شخصي لمحمد سعد الدسوقي، طالب العلوم السياسية بجامعة الإسكندرية: أنشر فيه تحليلات ومقالات وأبحاثًا في السياسة والاقتصاد.",
+          "A personal site by Mohamed Saad Eldesouky, political science student at Alexandria University: analysis, articles and research on politics and economy."),
        badge_svg("lgHero"))
 
 home_body = HERO
@@ -570,6 +570,7 @@ paper_body = (cover_html + paper_cv +
 open(os.path.join(BASE, "paper.html"), "w", encoding="utf-8").write(
     page("research", c["title"] + " — أرشيف تحليلي", paper_body, "research", True,
          desc=RESEARCH[0]["s"][0], image=paper.get("cover_img"), ogtype="article",
+         og_title="قانون البحار: النشأة والتطور والأبعاد القانونية والاقتصادية",
          url=SITE_URL + "/paper.html"))
 print("paper page written")
 
