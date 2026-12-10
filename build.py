@@ -8,6 +8,14 @@ def bi(ar, en):
 
 SITE_URL = "https://mohamedaldesouky.github.io"  # change here when the site gets its own domain
 
+# Google Analytics 4 (gtag.js). Measurement ID for the "أرشيف تحليلي" web stream.
+# Invisible to visitors: no visual element, only the measurement script.
+GA_ID = "G-13PZ5MDLD5"
+GA_SNIPPET = ('<!-- Google tag (gtag.js) -->\n'
+              '<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>\n'
+              '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+              'gtag("js",new Date());gtag("config","%s");</script>\n' % (GA_ID, GA_ID))
+
 NAME = bi("محمد سعد الدسوقي", "Mohamed Saad El-Desouky")
 BRAND = bi("أرشيف تحليلي", "Analytical Archive")
 MONO = "أ ت"
@@ -120,6 +128,7 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
                e(abs_img), e(og_title), e(og_title), e(d), e(abs_img), e(abs_url)))
     return ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            + GA_SNIPPET +
             '<title>%s</title>\n%s%s'
             '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="style.css">\n'
             '</head>\n<body>\n%s%s\n<main>\n%s</main>\n%s'
