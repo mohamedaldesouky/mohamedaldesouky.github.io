@@ -94,6 +94,9 @@ SITE_JSONLD = json.dumps({
 }, ensure_ascii=False, indent=2)
 SITE_JSONLD_HTML = '<script type="application/ld+json">\n%s\n</script>\n' % SITE_JSONLD
 DEFAULT_IMG = "covers/cover-brand.jpg"
+# Bump this when a cover image changes: social platforms cache preview cards by URL,
+# so a new query string makes them fetch the new picture instead of the cached one.
+COVER_VER = "2"
 
 def short_desc(txt, n=200):
     txt = re.sub(r"\s+", " ", (txt or "")).strip()
@@ -106,7 +109,7 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
          ogtype="website", url=None, extra_head=""):
     prog = ('<div class="rprog" id="rprog" aria-hidden="true"><i></i></div>\n' if reading else '')
     abs_url = url or (SITE_URL + "/" if slug == "index" else SITE_URL + "/" + slug + ".html")
-    abs_img = SITE_URL + "/" + (image or DEFAULT_IMG)
+    abs_img = SITE_URL + "/" + (image or DEFAULT_IMG) + "?v=" + COVER_VER
     og_title = title.replace(" — أرشيف تحليلي", "")
     d = short_desc(desc or SITE_DESC)
     e = lambda v: html.escape(v, quote=True)
