@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>صفحة تجريبية — تجربة التعليقات | أرشيف تحليلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0e1b33;
+    --navy-soft:#16294a;
+    --gold:#c9a227;
+    --gold-soft:#e3c05a;
+    --white:#ffffff;
+    --ink:#1b2233;
+    --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--navy);
+    color:var(--white);
+    line-height:1.9;
+  }
+  header{
+    background:var(--navy-soft);
+    border-bottom:1px solid var(--line);
+    padding:18px 20px;
+  }
+  header .wrap{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header a{color:var(--gold-soft);text-decoration:none;font-weight:700}
+  header .brand{font-weight:800;font-size:1.05rem;color:var(--white)}
+  main{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+  h1{font-size:1.6rem;margin:0 0 8px;color:var(--white)}
+  .kicker{color:var(--gold);font-weight:700;font-size:.9rem;margin:0 0 6px}
+  .note{
+    background:rgba(201,162,39,.12);
+    border:1px solid rgba(201,162,39,.4);
+    border-radius:12px;
+    padding:14px 16px;
+    margin:18px 0 26px;
+    font-size:.95rem;
+  }
+  .note strong{color:var(--gold-soft)}
+  p{color:rgba(255,255,255,.88)}
+  .comments-title{
+    margin:34px 0 10px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    font-size:1.15rem;
+    color:var(--gold);
+    font-weight:700;
+  }
+  footer{max-width:820px;margin:0 auto;padding:0 20px 40px;color:rgba(255,255,255,.55);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="brand">أرشيف تحليلي</span>
+    <a href="/">العودة إلى الموقع</a>
+  </div>
+</header>
+<main>
+  <p class="kicker">صفحة تجريبية</p>
+  <h1>تجربة صندوق التعليقات</h1>
+  <p>هذه صفحة مؤقتة غرضها الوحيد تجربة نظام التعليقات قبل تركيبه على المقالات والأبحاث. لا يوجد فيها محتوى، وهي غير مفهرسة في محركات البحث.</p>
+  <div class="note">
+    <strong>ملاحظة:</strong> اكتب أي تعليق تجريبي هنا ثم أرسله. الغرض هو رؤية ما يظهر للقارئ بعد الإرسال، وما يصل إلى لوحة الإدارة.
+  </div>
+
+  <h2 class="comments-title">التعليقات</h2>
+  <div id="graphcomment"></div>
+</main>
+<footer>أرشيف تحليلي — صفحة تجريبية مؤقتة</footer>
+
+<style>
+  #graphcomment { min-height: 341px; }
+  @media (min-width: 501px) { #graphcomment { min-height: 304px; } }
+  @media (min-width: 600px) { #graphcomment { min-height: 286px; } }
+</style>
+<script type="text/javascript">
+
+  /* - - - CONFIGURATION VARIABLES - - - */
+
+  var __semio__params = {
+    graphcommentId: "analytical-archive", // your site shortname
+
+    behaviour: {
+      //  uid: "...", // uniq identifer for the comments thread on your page
+    },
+
+    // configure your variables here
+
+  }
+
+  /* - - - DON'T EDIT BELOW THIS LINE - - - */
+
+  function __semio__onload() {
+    __semio__gc_graphlogin(__semio__params)
+  }
+
+
+  (function() {
+    var gc = document.createElement('script'); gc.type = 'text/javascript'; gc.async = true;
+    gc.onload = __semio__onload; gc.defer = true; gc.src = 'https://integration.graphcomment.com/gc_graphlogin.js?' + Date.now();
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(gc);
+  })();
+
+
+</script>
+</body>
+</html>
