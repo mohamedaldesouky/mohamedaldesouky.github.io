@@ -85,6 +85,7 @@
     var btn = $('publishBtn'), msg = $('msg');
     var title = $('title').value.trim();
     var cat = $('cat').value.trim() || 'تحليل سياسي';
+    var type = $('type').value === 'news' ? 'news' : 'article';
     var date = $('date').value.trim() || todayAr();
     var summary = $('summary').value.trim();
     var bodyText = $('body').value.trim();
@@ -122,6 +123,7 @@
       var items = paras.map(function (p, i) { return { t: i === 0 ? 'lead' : 'p', x: p.replace(/\s*\n\s*/g, ' ') }; });
 
       var entry = {
+        type: type,
         cat: [cat, cat],
         date: [date, date],
         t: [title, title],

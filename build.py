@@ -22,7 +22,7 @@ MONO = "أ ت"
 
 NAV = [
     ("home", "index.html", "رئيسية", "Home"),
-    ("articles", "articles.html", "الأخبار والمقالات", "News & articles"),
+    ("articles", "articles.html", "المقالات", "Articles"),
     ("research", "research.html", "أبحاث ودراسات", "Research"),
     ("about", "about.html", "عني", "About"),
     ("submit", "submit.html", "أرسل عملك", "Submit"),
@@ -145,6 +145,17 @@ def page(slug, title, body, active, reading=False, desc=None, image=None,
 
 ARTICLES = json.load(open(os.path.join(BASE, "articles.json"), encoding="utf-8"))
 
+# Split news from articles. An item is news only when it carries "type": "news";
+# anything else, or no field at all, is an article. Nothing in articles.json has to change
+# for the pieces already published, so both existing pieces stay articles.
+NEWS = [a for a in ARTICLES if a.get("type") == "news"]
+POSTS = [a for a in ARTICLES if a.get("type") != "news"]
+
+# The news nav link only appears once at least one news item exists,
+# so the site never points at an empty section.
+if NEWS:
+    NAV.insert(1, ("news", "news.html", "الأخبار", "News"))
+
 RESEARCH = json.load(open(os.path.join(BASE, "research.json"), encoding="utf-8"))
 PAPER = json.load(open(os.path.join(BASE, "paper.json"), encoding="utf-8"))
 GCLASS = "g3" if len(RESEARCH) >= 3 else "g2"
@@ -165,7 +176,8 @@ def build_search():
             body = " ".join(a.get("body", []))
         href = a.get("href", "article.html")
         items.append({"t": a["t"][0], "s": a["s"][0], "c": a["cat"][0], "d": a["date"][0],
-                      "u": href, "r": ROUTES.get(href, "/"), "k": "مقال", "x": plain(body)})
+                      "u": href, "r": ROUTES.get(href, "/"),
+                      "k": "خبر" if a.get("type") == "news" else "مقال", "x": plain(body)})
     for r in RESEARCH:
         href = r.get("href", "paper.html")
         body = " ".join(it.get("x", "") for it in PAPER["body"]) if href == "paper.html" else ""
@@ -258,7 +270,8 @@ def art_card(a, with_cmt=True):
             '        </div>\n'
             '      </article>\n'
             % (cover_img(a), bi(*a["cat"]), bi(*a["date"]), author_bi(a, "الكاتب والباحث", "Author and researcher"),
-               bi(*a["t"]), bi(*a["s"]), a.get("href", "article.html"), bi("اقرأ المقال", "Read article"),
+               bi(*a["t"]), bi(*a["s"]), a.get("href", "article.html"),
+               bi("اقرأ الخبر", "Read the news") if a.get("type") == "news" else bi("اقرأ المقال", "Read article"),
                share_mini(a), ""))
 
 def research_card(r):
@@ -327,12 +340,27 @@ open(os.path.join(BASE, "index.html"), "w", encoding="utf-8").write(
 body = ('<section class="page-hero"><div class="wrap">\n'
         '  <h1>%s</h1>\n</div></section>\n\n'
         '<section class="sec"><div class="wrap">\n  <div class="g2">\n%s  </div>\n</div></section>\n'
-        % (bi("الأخبار والمقالات", "News &amp; articles"),
-           "".join(art_card(a) for a in ARTICLES)))
+        % (bi("المقالات", "Articles"),
+           "".join(art_card(a) for a in POSTS)))
 open(os.path.join(BASE, "articles.html"), "w", encoding="utf-8").write(
-    page("articles", "الأخبار والمقالات — أرشيف تحليلي", body, "articles",
-         desc="كل المقالات والأخبار المنشورة على أرشيف تحليلي: السياسة، والاقتصاد، والأمن، والقانون الدولي.",
-         og_desc="كل المقالات والأخبار المنشورة على أرشيف تحليلي في السياسة والقانون والأمن."))
+    page("articles", "المقالات — أرشيف تحليلي", body, "articles",
+         desc="كل المقالات المنشورة على أرشيف تحليلي: السياسة، والاقتصاد، والأمن، والقانون الدولي.",
+         og_desc="كل المقالات المنشورة على أرشيف تحليلي في السياسة والقانون والأمن."))
+
+# ---------- news page (same shell, same cards, different list and heading) ----------
+news_body = ('<section class="page-hero"><div class="wrap">\n'
+             '  <h1>%s</h1>\n</div></section>\n\n'
+             '<section class="sec"><div class="wrap">\n  <div class="g2">\n%s  </div>\n</div></section>\n'
+             % (bi("الأخبار", "News"),
+                "".join(art_card(a) for a in NEWS)))
+if not NEWS:
+    news_body = news_body.replace('  <div class="g2">\n',
+                                  '  <div class="g2">\n    <p class="in">%s</p>\n'
+                                  % bi("لا توجد أخبار منشورة بعد.", "No news published yet."))
+open(os.path.join(BASE, "news.html"), "w", encoding="utf-8").write(
+    page("news", "الأخبار — أرشيف تحليلي", news_body, "news",
+         desc="آخر الأخبار المنشورة على أرشيف تحليلي.",
+         og_desc="آخر الأخبار المنشورة على أرشيف تحليلي."))
 
 # ---------- research page ----------
 body = ('<section class="page-hero"><div class="wrap">\n'
@@ -606,7 +634,8 @@ for idx, a in enumerate(ARTICLES):
                    share_row(a["t"][0]), gc_comments("/" + out_fn)))
     out_fn = a.get("href") or "article.html"
     open(os.path.join(BASE, out_fn), "w", encoding="utf-8").write(
-        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body, "articles", True,
+        page("articles", a["t"][0] + " — أرشيف تحليلي", art_body,
+             "news" if a.get("type") == "news" else "articles", True,
              desc=a["s"][0], image=a.get("cover"), ogtype="article",
              url=SITE_URL + "/" + out_fn))
     print("article page written:", out_fn, len(prose), "chars")
@@ -619,6 +648,8 @@ def build_sitemap():
     pages = [("index.html", "1.0"), ("articles.html", "0.8"),
              ("research.html", "0.8"), ("about.html", "0.6"),
              ("submit.html", "0.6")]
+    if NEWS:
+        pages.append(("news.html", "0.8"))
     for a in ARTICLES:
         pages.append((a.get("href") or "article.html", "0.7"))
     for r in RESEARCH:
