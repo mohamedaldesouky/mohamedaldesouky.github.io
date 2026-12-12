@@ -10,7 +10,7 @@ SITE_URL = "https://mohamedaldesouky.github.io"  # change here when the site get
 
 # Google Analytics 4 (gtag.js). Measurement ID for the "أرشيف تحليلي" web stream.
 # Invisible to visitors: no visual element, only the measurement script.
-GA_ID = "G-13PZ5MDLD5"
+GA_ID = "G-YHH3TVB30S"
 GA_SNIPPET = ('<!-- Google tag (gtag.js) -->\n'
               '<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>\n'
               '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
